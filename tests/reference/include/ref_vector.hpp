@@ -88,4 +88,8 @@ namespace test
     // vector dsp operations
     template<qlm::MemType mem_type>
     void Conv(const qlm::Vector<mem_type>& input, const qlm::Vector<mem_type>& kernel, qlm::Vector<mem_type>& output, const qlm::ConvMode mode);
+
+    // vector ai operations
+    template<qlm::MemType mem_type>
+    void Activation(const qlm::Vector<mem_type>& input, qlm::Vector<mem_type>& output, const qlm::ActivationMode mode);
 }

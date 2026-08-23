@@ -53,3 +53,39 @@ inline std::ostream& operator << (std::ostream& out, const qlm::ConvMode mode)
 
     return out;
 }
+
+inline std::ostream& operator << (std::ostream& out, const qlm::ActivationMode mode)
+{
+    switch (mode)
+    {
+    case qlm::ActivationMode::STEP:
+        out << "STEP";
+        break;
+    case qlm::ActivationMode::LINEAR:
+        out << "LINEAR";
+        break;
+    case qlm::ActivationMode::SIGMOID:
+        out << "SIGMOID";
+        break;
+    case qlm::ActivationMode::RELU:
+        out << "RELU";
+        break;
+    case qlm::ActivationMode::TANH:
+        out << "TANH";
+        break;
+    case qlm::ActivationMode::LEAKY_RELU:
+        out << "LEAKY_RELU";
+        break;
+    case qlm::ActivationMode::SWISH:
+        out << "SWISH";
+        break;
+    case qlm::ActivationMode::ELU:
+        out << "ELU";
+        break;
+    case qlm::ActivationMode::GELU:
+        out << "GELU";
+        break;
+    }
+
+    return out;
+}

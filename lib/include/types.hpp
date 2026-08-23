@@ -28,4 +28,17 @@ namespace qlm
 		SAME,
 		FULL
 	};
+
+	enum class ActivationMode
+	{
+		STEP,
+		LINEAR,
+		SIGMOID,
+		RELU,
+		TANH,
+		LEAKY_RELU,
+		SWISH,
+		ELU,
+		GELU
+	};
 }
