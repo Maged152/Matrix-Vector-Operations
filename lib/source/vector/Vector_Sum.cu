@@ -93,7 +93,7 @@ namespace qlm
 	{
         const int length = src.Length();
 
-        if constexpr (mem_type == qlm::MemType::MEM_UM)
+        if constexpr (mem_type == qlm::MemType::UM)
         {
             // Prefetch data to GPU
             src.PrefetchToGPU();
@@ -108,6 +108,6 @@ namespace qlm
         cudaDeviceSynchronize();
 	}
 
-    template void Sum<MemType::MEM_GPU>(const Vector<MemType::MEM_GPU>&, Array<1, MemType::MEM_GPU>&);
-    template void Sum<MemType::MEM_UM>(const Vector<MemType::MEM_UM>&, Array<1, MemType::MEM_UM>&);
+    template void Sum<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&);
+    template void Sum<MemType::UM>(const Vector<MemType::UM>&, Array<1, MemType::UM>&);
 }

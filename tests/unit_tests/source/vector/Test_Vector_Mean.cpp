@@ -28,10 +28,10 @@ TEST_P(VectorMean, Test_VectorMean)
     qlm::Timer<qlm::usec> timer_gpu;
 
     float dst_cpu;
-    qlm::Array<1, qlm::MemType::MEM_UM> dst_gpu;
+    qlm::Array<1, qlm::MemType::UM> dst_gpu;
 
     // input vector
-    qlm::Vector<qlm::MemType::MEM_UM> src{ length };
+    qlm::Vector<qlm::MemType::UM> src{ length };
 
     // random initialization
     src.RandomInit(min_val, max_val);

@@ -32,12 +32,12 @@ TEST_P(VectorConv, Test_VectorConv)
         output_length = std::max(0, input_length - kernel_length + 1);
 
     // input vectors
-    qlm::Vector<qlm::MemType::MEM_UM> input{ input_length };
-    qlm::Vector<qlm::MemType::MEM_UM> kernel{ kernel_length };
+    qlm::Vector<qlm::MemType::UM> input{ input_length };
+    qlm::Vector<qlm::MemType::UM> kernel{ kernel_length };
 
     // output vectors
-    qlm::Vector<qlm::MemType::MEM_UM> output_cpu{ output_length };
-    qlm::Vector<qlm::MemType::MEM_UM> output_gpu{ output_length };
+    qlm::Vector<qlm::MemType::UM> output_cpu{ output_length };
+    qlm::Vector<qlm::MemType::UM> output_gpu{ output_length };
 
     // Random initialization
     input.RandomInit(min_val, max_val);

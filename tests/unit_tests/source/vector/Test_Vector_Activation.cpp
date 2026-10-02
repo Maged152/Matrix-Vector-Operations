@@ -30,11 +30,11 @@ TEST_P(VectorActivation, Test_VectorActivation)
     qlm::Timer<qlm::usec> timer_gpu;
 
     // input vector
-    qlm::Vector<qlm::MemType::MEM_UM> src{ length };
+    qlm::Vector<qlm::MemType::UM> src{ length };
 
     // output vectors
-    qlm::Vector<qlm::MemType::MEM_UM> dst_cpu{ length };
-    qlm::Vector<qlm::MemType::MEM_UM> dst_gpu{ length };
+    qlm::Vector<qlm::MemType::UM> dst_cpu{ length };
+    qlm::Vector<qlm::MemType::UM> dst_gpu{ length };
 
     // random initialization
     src.RandomInit(min_val, max_val);

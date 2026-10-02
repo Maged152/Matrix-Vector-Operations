@@ -22,11 +22,11 @@ namespace qlm
             {
                 if (data != nullptr)
                 {
-                    if constexpr (mem_type == MemType::MEM_CPU)
+                    if constexpr (mem_type == MemType::CPU)
                     {
                         delete[] data;
                     }
-                    else // MEM_GPU or MEM_UM
+                    else // GPU or UM
                     {
                         cudaFree(data);
                     }
@@ -43,11 +43,11 @@ namespace qlm
             Vector(const Vector& other) : length(other.length)
             {
                 Alloc(length);
-                if constexpr (mem_type == MemType::MEM_GPU)
+                if constexpr (mem_type == MemType::GPU)
                 {
                     cudaMemcpy(data, other.data, length * sizeof(float), cudaMemcpyDeviceToDevice);
                 }
-                else // MEM_UM or MEM_CPU
+                else // UM or CPU
                 {
                     std::memcpy(data, other.data, length * sizeof(float));
                 }
@@ -65,7 +65,7 @@ namespace qlm
             {
                 if (i >= 0 && i < length)
                 {
-                    if constexpr (mem_type == MemType::MEM_GPU)
+                    if constexpr (mem_type == MemType::GPU)
                     {
                         cudaMemcpy(&data[i], &value, sizeof(float), cudaMemcpyHostToDevice);
                     }
@@ -81,7 +81,7 @@ namespace qlm
                 float value = std::numeric_limits<float>::signaling_NaN();
                 if (i >= 0 && i < length)
                 {
-                    if constexpr (mem_type == MemType::MEM_GPU)
+                    if constexpr (mem_type == MemType::GPU)
                     {
                         cudaMemcpy(&value, &data[i], sizeof(float), cudaMemcpyDeviceToHost);
                     }
@@ -104,15 +104,15 @@ namespace qlm
                 length = len;
                 if (length > 0)
                 {
-                    if constexpr (mem_type == MemType::MEM_CPU)
+                    if constexpr (mem_type == MemType::CPU)
                     {
                         data = new float[length];
                     }
-                    else if constexpr (mem_type == MemType::MEM_GPU)
+                    else if constexpr (mem_type == MemType::GPU)
                     {
                         cudaMalloc(&data, length * sizeof(float));
                     }
-                    else // MEM_UM
+                    else // UM
                     {
                         cudaMallocManaged(&data, length * sizeof(float));
                     }
@@ -124,11 +124,11 @@ namespace qlm
                 Alloc(len);
                 if (data != nullptr && src != nullptr)
                 {
-                    if constexpr (mem_type == MemType::MEM_GPU)
+                    if constexpr (mem_type == MemType::GPU)
                     {
                         cudaMemcpy(data, src, length * sizeof(float), cudaMemcpyHostToDevice);
                     }
-                    else // MEM_UM or MEM_CPU
+                    else // UM or CPU
                     {
                         std::memcpy(data, src, length * sizeof(float));
                     }
@@ -139,11 +139,11 @@ namespace qlm
             {
                 if (data != nullptr && dst != nullptr && len == length)
                 {
-                    if constexpr (mem_type == MemType::MEM_GPU)
+                    if constexpr (mem_type == MemType::GPU)
                     {
                         cudaMemcpy(dst, data, length * sizeof(float), cudaMemcpyDeviceToHost);
                     }
-                    else // MEM_UM or MEM_CPU
+                    else // UM or CPU
                     {
                         std::memcpy(dst, data, length * sizeof(float));
                     }
@@ -152,7 +152,7 @@ namespace qlm
 
             void PrefetchToGPU() const
             {
-                if constexpr (mem_type == MemType::MEM_UM)
+                if constexpr (mem_type == MemType::UM)
                 {
                     if (data != nullptr && length > 0)
                     {
@@ -165,7 +165,7 @@ namespace qlm
 
             void PrefetchToCPU() const
             {
-                if constexpr (mem_type == MemType::MEM_UM)
+                if constexpr (mem_type == MemType::UM)
                 {
                     if (data != nullptr && length > 0)
                     {

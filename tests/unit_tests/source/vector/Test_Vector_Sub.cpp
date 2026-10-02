@@ -28,12 +28,12 @@ TEST_P(VectorSub, Test_VectorSub)
     qlm::Timer<qlm::usec> timer_gpu;
 
     // input vectors
-    qlm::Vector<qlm::MemType::MEM_UM> src1{ length };
-    qlm::Vector<qlm::MemType::MEM_UM> src2{ length };
+    qlm::Vector<qlm::MemType::UM> src1{ length };
+    qlm::Vector<qlm::MemType::UM> src2{ length };
 
     // output vectors
-    qlm::Vector<qlm::MemType::MEM_UM> dst_cpu{ length };
-    qlm::Vector<qlm::MemType::MEM_UM> dst_gpu{ length };
+    qlm::Vector<qlm::MemType::UM> dst_cpu{ length };
+    qlm::Vector<qlm::MemType::UM> dst_gpu{ length };
 
     // random initialization
     src1.RandomInit(min_val, max_val);

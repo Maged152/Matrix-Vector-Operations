@@ -38,7 +38,7 @@ namespace qlm
     {
         const int length = std::min(src0.Length(), src1.Length());
 
-        if constexpr (mem_type == MemType::MEM_UM)
+        if constexpr (mem_type == MemType::UM)
         {
             src0.PrefetchToGPU();
             src1.PrefetchToGPU();
@@ -57,7 +57,7 @@ namespace qlm
     {
         const int length = src.Length();
 
-        if constexpr (mem_type == MemType::MEM_UM)
+        if constexpr (mem_type == MemType::UM)
         {
             src.PrefetchToGPU();
             val.PrefetchToGPU();

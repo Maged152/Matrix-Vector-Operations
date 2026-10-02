@@ -8,8 +8,8 @@ namespace qlm
         VectorProcessor_Elementwise<mem_type, OpMul>(src0, src1, dst);
 	}
 
-    template void Mul<MemType::MEM_GPU>(const Vector<MemType::MEM_GPU>&, const Vector<MemType::MEM_GPU>&, Vector<MemType::MEM_GPU>&);
-    template void Mul<MemType::MEM_UM>(const Vector<MemType::MEM_UM>&, const Vector<MemType::MEM_UM>&, Vector<MemType::MEM_UM>&);
+    template void Mul<MemType::GPU>(const Vector<MemType::GPU>&, const Vector<MemType::GPU>&, Vector<MemType::GPU>&);
+    template void Mul<MemType::UM>(const Vector<MemType::UM>&, const Vector<MemType::UM>&, Vector<MemType::UM>&);
 
     template<MemType mem_type>
     void Mul(const Vector<mem_type>& in, const Array<1, mem_type>& val, Vector<mem_type>& dst)
@@ -17,6 +17,6 @@ namespace qlm
         VectorProcessor_Elementwise<mem_type, OpMul>(in, val, dst);
 	}
 
-    template void Mul<MemType::MEM_GPU>(const Vector<MemType::MEM_GPU>&, const Array<1, MemType::MEM_GPU>&, Vector<MemType::MEM_GPU>&);
-    template void Mul<MemType::MEM_UM>(const Vector<MemType::MEM_UM>&, const Array<1, MemType::MEM_UM>&, Vector<MemType::MEM_UM>&);
+    template void Mul<MemType::GPU>(const Vector<MemType::GPU>&, const Array<1, MemType::GPU>&, Vector<MemType::GPU>&);
+    template void Mul<MemType::UM>(const Vector<MemType::UM>&, const Array<1, MemType::UM>&, Vector<MemType::UM>&);
 }

@@ -105,7 +105,7 @@ namespace qlm
 		const int kernel_length = kernel.Length();
 		const int output_length = output.Length();
 
-		if constexpr (mem_type == qlm::MemType::MEM_UM)
+		if constexpr (mem_type == qlm::MemType::UM)
 		{
 			// Prefetch data to GPU
 			input.PrefetchToGPU();
@@ -146,6 +146,6 @@ namespace qlm
   
 	}
 
-    template void Conv<MemType::MEM_GPU>(const Vector<MemType::MEM_GPU>&, const Vector<MemType::MEM_GPU>&, Vector<MemType::MEM_GPU>&, const qlm::ConvMode);
-    template void Conv<MemType::MEM_UM>(const Vector<MemType::MEM_UM>&, const Vector<MemType::MEM_UM>&, Vector<MemType::MEM_UM>&, const qlm::ConvMode);
+    template void Conv<MemType::GPU>(const Vector<MemType::GPU>&, const Vector<MemType::GPU>&, Vector<MemType::GPU>&, const qlm::ConvMode);
+    template void Conv<MemType::UM>(const Vector<MemType::UM>&, const Vector<MemType::UM>&, Vector<MemType::UM>&, const qlm::ConvMode);
 }

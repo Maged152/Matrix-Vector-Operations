@@ -15,8 +15,8 @@ namespace test
 		}
 	}
 
-	template void test::Add<qlm::MemType::MEM_CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&);	
-	template void test::Add<qlm::MemType::MEM_UM>(const VectorUM&, const VectorUM&, VectorUM&);
+	template void test::Add<qlm::MemType::CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&);	
+	template void test::Add<qlm::MemType::UM>(const VectorUM&, const VectorUM&, VectorUM&);
 	///////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Sub(const qlm::Vector<mem_type>& src0, const qlm::Vector<mem_type>& src1, qlm::Vector<mem_type>& dst)
@@ -29,8 +29,8 @@ namespace test
 		}
 	}
 
-	template void test::Sub<qlm::MemType::MEM_CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&);	
-	template void test::Sub<qlm::MemType::MEM_UM>(const VectorUM&, const VectorUM&, VectorUM&);
+	template void test::Sub<qlm::MemType::CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&);	
+	template void test::Sub<qlm::MemType::UM>(const VectorUM&, const VectorUM&, VectorUM&);
 	///////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Mul(const qlm::Vector<mem_type>& src0, const qlm::Vector<mem_type>& src1, qlm::Vector<mem_type>& dst)
@@ -43,8 +43,8 @@ namespace test
 		}
 	}
 
-	template void test::Mul<qlm::MemType::MEM_CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&);	
-	template void test::Mul<qlm::MemType::MEM_UM>(const VectorUM&, const VectorUM&, VectorUM&);
+	template void test::Mul<qlm::MemType::CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&);	
+	template void test::Mul<qlm::MemType::UM>(const VectorUM&, const VectorUM&, VectorUM&);
 	///////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Div(const qlm::Vector<mem_type>& src0, const qlm::Vector<mem_type>& src1, qlm::Vector<mem_type>& dst)
@@ -57,8 +57,8 @@ namespace test
 		}
 	}
 
-	template void test::Div<qlm::MemType::MEM_CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&);	
-	template void test::Div<qlm::MemType::MEM_UM>(const VectorUM&, const VectorUM&, VectorUM&);
+	template void test::Div<qlm::MemType::CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&);	
+	template void test::Div<qlm::MemType::UM>(const VectorUM&, const VectorUM&, VectorUM&);
 	///////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Add(const qlm::Vector<mem_type>& in, const float& val, qlm::Vector<mem_type>& dst)
@@ -70,8 +70,8 @@ namespace test
 		}
 	}
 
-	template void test::Add<qlm::MemType::MEM_CPU>(const VectorCPU&, const float&, VectorCPU&);	
-	template void test::Add<qlm::MemType::MEM_UM>(const VectorUM&, const float&, VectorUM&);
+	template void test::Add<qlm::MemType::CPU>(const VectorCPU&, const float&, VectorCPU&);	
+	template void test::Add<qlm::MemType::UM>(const VectorUM&, const float&, VectorUM&);
 	///////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Sub(const qlm::Vector<mem_type>& in, const float& val, qlm::Vector<mem_type>& dst)
@@ -83,8 +83,8 @@ namespace test
 		}
 	}
 
-	template void test::Sub<qlm::MemType::MEM_CPU>(const VectorCPU&, const float&, VectorCPU&);	
-	template void test::Sub<qlm::MemType::MEM_UM>(const VectorUM&, const float&, VectorUM&);
+	template void test::Sub<qlm::MemType::CPU>(const VectorCPU&, const float&, VectorCPU&);	
+	template void test::Sub<qlm::MemType::UM>(const VectorUM&, const float&, VectorUM&);
 	///////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Mul(const qlm::Vector<mem_type>& in, const float& val, qlm::Vector<mem_type>& dst)
@@ -96,8 +96,8 @@ namespace test
 		}
 	}
 
-	template void test::Mul<qlm::MemType::MEM_CPU>(const VectorCPU&, const float&, VectorCPU&);	
-	template void test::Mul<qlm::MemType::MEM_UM>(const VectorUM&, const float&, VectorUM&);
+	template void test::Mul<qlm::MemType::CPU>(const VectorCPU&, const float&, VectorCPU&);	
+	template void test::Mul<qlm::MemType::UM>(const VectorUM&, const float&, VectorUM&);
 	///////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Div(const qlm::Vector<mem_type>& in, const float& val, qlm::Vector<mem_type>& dst)
@@ -109,8 +109,8 @@ namespace test
 		}
 	}
 
-	template void test::Div<qlm::MemType::MEM_CPU>(const VectorCPU&, const float&, VectorCPU&);	
-	template void test::Div<qlm::MemType::MEM_UM>(const VectorUM&, const float&, VectorUM&);
+	template void test::Div<qlm::MemType::CPU>(const VectorCPU&, const float&, VectorCPU&);	
+	template void test::Div<qlm::MemType::UM>(const VectorUM&, const float&, VectorUM&);
 	///////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Sum(const qlm::Vector<mem_type>& src, float& dst)
@@ -122,8 +122,8 @@ namespace test
 		}
 	}
 
-	template void test::Sum<qlm::MemType::MEM_CPU>(const VectorCPU&, float&);	
-	template void test::Sum<qlm::MemType::MEM_UM>(const VectorUM&, float&);
+	template void test::Sum<qlm::MemType::CPU>(const VectorCPU&, float&);	
+	template void test::Sum<qlm::MemType::UM>(const VectorUM&, float&);
 	/////////////////////////////////////////////////////////////////////////
 	template<qlm::MemType mem_type>
 	void test::Mean(const qlm::Vector<mem_type>& src, float& dst)
@@ -132,8 +132,8 @@ namespace test
 			dst /= src.Length();
 	}
 
-	template void test::Mean<qlm::MemType::MEM_CPU>(const VectorCPU&, float&);	
-	template void test::Mean<qlm::MemType::MEM_UM>(const VectorUM&, float&);
+	template void test::Mean<qlm::MemType::CPU>(const VectorCPU&, float&);	
+	template void test::Mean<qlm::MemType::UM>(const VectorUM&, float&);
 	// ///////////////////////////////////////////////////////////////////////////
 	// void Angle(const VectorCPU& src1, const VectorCPU& src2, float& angle)
 	// {
@@ -422,8 +422,8 @@ namespace test
 		}
 	}
 
-	template void test::Activation<qlm::MemType::MEM_CPU>(const VectorCPU&, VectorCPU&, const qlm::ActivationMode);
-	template void test::Activation<qlm::MemType::MEM_UM>(const VectorUM&, VectorUM&, const qlm::ActivationMode);
+	template void test::Activation<qlm::MemType::CPU>(const VectorCPU&, VectorCPU&, const qlm::ActivationMode);
+	template void test::Activation<qlm::MemType::UM>(const VectorUM&, VectorUM&, const qlm::ActivationMode);
 	///////////////////////////////////////////////////////////////////////////
 	///////////////////////////////////////////////////////////////////////////
 	///////////////////////////////////////////////////////////////////////////

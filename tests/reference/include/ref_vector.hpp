@@ -5,8 +5,8 @@
 
 namespace test
 {
-    using VectorCPU = qlm::Vector<qlm::MemType::MEM_CPU>;
-    using VectorUM = qlm::Vector<qlm::MemType::MEM_UM>;
+    using VectorCPU = qlm::Vector<qlm::MemType::CPU>;
+    using VectorUM = qlm::Vector<qlm::MemType::UM>;
     
     // vector-vector operations
     template<qlm::MemType mem_type>

@@ -38,7 +38,7 @@ namespace qlm
     {
         const int length = src.Length();
 
-        if constexpr (mem_type == MemType::MEM_UM)
+        if constexpr (mem_type == MemType::UM)
         {
             src.PrefetchToGPU();
             dst.PrefetchToGPU();

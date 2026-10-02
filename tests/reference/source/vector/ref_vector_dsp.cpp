@@ -46,6 +46,6 @@ namespace test
         }
     }
 
-    template void Conv<qlm::MemType::MEM_CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&, const qlm::ConvMode);
-    template void Conv<qlm::MemType::MEM_UM>(const VectorUM&, const VectorUM&, VectorUM&, const qlm::ConvMode);
+    template void Conv<qlm::MemType::CPU>(const VectorCPU&, const VectorCPU&, VectorCPU&, const qlm::ConvMode);
+    template void Conv<qlm::MemType::UM>(const VectorUM&, const VectorUM&, VectorUM&, const qlm::ConvMode);
 }

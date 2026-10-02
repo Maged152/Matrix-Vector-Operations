@@ -29,7 +29,7 @@
 namespace test
 {
 	// float to int
-	inline void Float2Int(qlm::Vector<qlm::MemType::MEM_UM>& in)
+	inline void Float2Int(qlm::Vector<qlm::MemType::UM>& in)
 	{
 		for (int i = 0; i < in.Length(); i++)
 		{
@@ -100,7 +100,7 @@ namespace test
 		return true;
 	}
 
-	inline bool TestCompare(const qlm::Vector<qlm::MemType::MEM_UM>& vec1, const qlm::Vector<qlm::MemType::MEM_UM>& vec2, const float threshold)
+	inline bool TestCompare(const qlm::Vector<qlm::MemType::UM>& vec1, const qlm::Vector<qlm::MemType::UM>& vec2, const float threshold)
 	{
 		for (int i = 0; i < vec1.Length(); i++)
 		{
@@ -123,7 +123,7 @@ namespace test
 		return true;
 	}
 
-	inline bool TestCompare_SNR(const qlm::Vector<qlm::MemType::MEM_UM>& ref, const qlm::Vector<qlm::MemType::MEM_UM>& src, float snr_threshold_db)
+	inline bool TestCompare_SNR(const qlm::Vector<qlm::MemType::UM>& ref, const qlm::Vector<qlm::MemType::UM>& src, float snr_threshold_db)
 	{
 		double signal_energy = 0.0;
 		double noise_energy = 0.0;
@@ -153,7 +153,7 @@ namespace test
 	}
 
 	// SNR compare for scalars
-	inline bool TestCompare_SNR(float ref, const qlm::Array<1, qlm::MemType::MEM_UM>& test, float snr_threshold_db)
+	inline bool TestCompare_SNR(float ref, const qlm::Array<1, qlm::MemType::UM>& test, float snr_threshold_db)
 	{
 		double signal_energy = ref * ref;
 		double noise_energy = (ref - test.Get(0)) * (ref - test.Get(0));

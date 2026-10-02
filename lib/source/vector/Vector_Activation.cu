@@ -19,6 +19,6 @@ namespace qlm
     }
 }
 
-    template void Activation<MemType::MEM_GPU>(const Vector<MemType::MEM_GPU>&, Vector<MemType::MEM_GPU>&, const qlm::ActivationMode);
-    template void Activation<MemType::MEM_UM>(const Vector<MemType::MEM_UM>&, Vector<MemType::MEM_UM>&, const qlm::ActivationMode);
+    template void Activation<MemType::GPU>(const Vector<MemType::GPU>&, Vector<MemType::GPU>&, const qlm::ActivationMode);
+    template void Activation<MemType::UM>(const Vector<MemType::UM>&, Vector<MemType::UM>&, const qlm::ActivationMode);
 }

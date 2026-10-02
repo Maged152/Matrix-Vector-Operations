@@ -4,9 +4,9 @@ namespace qlm
 {
 	enum class MemType
 	{
-		MEM_CPU,
-		MEM_GPU,
-		MEM_UM
+		CPU,
+		GPU,
+		UM
 	};
 
 	enum class BroadCast

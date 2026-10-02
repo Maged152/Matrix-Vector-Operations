@@ -18,6 +18,6 @@ namespace qlm
         cudaDeviceSynchronize();
     }
 
-    template void Mean<MemType::MEM_GPU>(const Vector<MemType::MEM_GPU>&, Array<1, MemType::MEM_GPU>&);
-    template void Mean<MemType::MEM_UM>(const Vector<MemType::MEM_UM>&, Array<1, MemType::MEM_UM>&);
+    template void Mean<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&);
+    template void Mean<MemType::UM>(const Vector<MemType::UM>&, Array<1, MemType::UM>&);
 }
