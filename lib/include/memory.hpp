@@ -1,6 +1,7 @@
 #pragma once
 #include "types.hpp"
 #include <cstddef>
+#include <cstring>
 #include <new>
 #include <stdexcept>
 
@@ -44,6 +45,67 @@ namespace qlm
         }
 
         return ptr;
+    }
+
+    inline void CopyMemory(float* const dst, const float* const src, const std::size_t length,
+                           const MemType dst_mem_type, const MemType src_mem_type)
+    {
+        if (dst == nullptr || src == nullptr || length == 0)
+        {
+            return;
+        }
+
+        const auto is_host_accessible = [](const MemType mem_type)
+        {
+            switch (mem_type)
+            {
+                case MemType::CPU:
+                case MemType::PINNED:
+                case MemType::UM:
+                    // These memory types are host-accessible.
+                    return true;
+
+                case MemType::GPU:
+                    return false;
+
+                default:
+                    throw std::invalid_argument("Unknown memory type");
+            }
+        };
+
+        const bool dst_host_accessible = is_host_accessible(dst_mem_type);
+        const bool src_host_accessible = is_host_accessible(src_mem_type);
+        const std::size_t bytes = length * sizeof(float);
+
+        if (dst_host_accessible && src_host_accessible)
+        {
+            std::memcpy(dst, src, bytes);
+            return;
+        }
+
+        cudaMemcpyKind kind = cudaMemcpyDefault;
+
+        if (dst_host_accessible)
+        {
+            // Source is GPU memory.
+            kind = cudaMemcpyDeviceToHost;
+        }
+        else if (src_host_accessible)
+        {
+            // Destination is GPU memory.
+            kind = cudaMemcpyHostToDevice;
+        }
+        else
+        {
+            // Both are GPU memory.
+            kind = cudaMemcpyDeviceToDevice;
+        }
+
+        const cudaError_t err = cudaMemcpy(dst, src, bytes, kind);
+        if (err != cudaSuccess)
+        {
+            throw std::runtime_error(cudaGetErrorString(err));
+        }
     }
 
     inline void FreeMemory(float*& ptr, const MemType mem_type) noexcept

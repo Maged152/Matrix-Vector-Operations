@@ -21,7 +21,7 @@ namespace qlm
 		if (other.data != nullptr && other.rows > 0 && other.columns > 0)
 		{
 			Alloc(other.rows, other.columns, other.stride);
-			cudaMemcpy(data, other.data, static_cast<std::size_t>(stride) * rows * sizeof(float), cudaMemcpyDeviceToDevice);
+			CopyMemory(data, other.data, static_cast<std::size_t>(stride) * rows, MemType::GPU, MemType::GPU);
 		}
 	}
 
@@ -37,7 +37,7 @@ namespace qlm
 	{
 		if (row >= 0 && row < rows && col >= 0 && col < columns)
 		{
-            data[row * stride + col] = value;
+			CopyMemory(&data[row * stride + col], &value, 1, MemType::GPU, MemType::CPU);
 		}
 	}
 
@@ -47,7 +47,7 @@ namespace qlm
         float value = -1.0f; 
 		if (row >= 0 && row < rows && col >= 0 && col < columns)
 		{
-			return data[row * stride + col];
+			CopyMemory(&value, &data[row * stride + col], 1, MemType::CPU, MemType::GPU);
 		}
 		return value;
 	}
@@ -95,14 +95,14 @@ namespace qlm
 		if (rows != num_rows || stride != num_stride || data == nullptr)
         	Alloc(num_rows, num_stride, num_stride);
 
-		cudaMemcpy(data, src, rows * num_stride * sizeof(float), cudaMemcpyHostToDevice);
+		CopyMemory(data, src, static_cast<std::size_t>(rows) * num_stride, MemType::GPU, MemType::CPU);
     }
     
 	void Matrix::ToCPU(float* dst, const int rows, const int num_stride) const
     {
         if (dst != nullptr && data != nullptr)
         {
-			cudaMemcpy(dst, data, rows * num_stride * sizeof(float), cudaMemcpyDeviceToHost);
+			CopyMemory(dst, data, static_cast<std::size_t>(rows) * num_stride, MemType::CPU, MemType::GPU);
         }
     }
 }

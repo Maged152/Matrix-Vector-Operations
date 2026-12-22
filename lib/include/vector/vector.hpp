@@ -29,14 +29,7 @@ namespace qlm
                 Alloc(length);
                 if (data != nullptr && other.data != nullptr)
                 {
-                    if constexpr (mem_type == MemType::GPU)
-                    {
-                        cudaMemcpy(data, other.data, length * sizeof(float), cudaMemcpyDeviceToDevice);
-                    }
-                    else // UM or CPU
-                    {
-                        std::memcpy(data, other.data, length * sizeof(float));
-                    }
+                    CopyMemory(data, other.data, static_cast<std::size_t>(length), mem_type, mem_type);
                 }
             }
             ~Vector()
@@ -52,14 +45,7 @@ namespace qlm
             {
                 if (i >= 0 && i < length)
                 {
-                    if constexpr (mem_type == MemType::GPU)
-                    {
-                        cudaMemcpy(&data[i], &value, sizeof(float), cudaMemcpyHostToDevice);
-                    }
-                    else
-                    {
-                        data[i] = value;
-                    }
+                    CopyMemory(&data[i], &value, 1, mem_type, MemType::CPU);
                 }
             }
 
@@ -68,14 +54,7 @@ namespace qlm
                 float value = std::numeric_limits<float>::signaling_NaN();
                 if (i >= 0 && i < length)
                 {
-                    if constexpr (mem_type == MemType::GPU)
-                    {
-                        cudaMemcpy(&value, &data[i], sizeof(float), cudaMemcpyDeviceToHost);
-                    }
-                    else
-                    {
-                        value = data[i];
-                    }
+                    CopyMemory(&value, &data[i], 1, MemType::CPU, mem_type);
                 }
                 return value;
             }
@@ -102,14 +81,7 @@ namespace qlm
                 Alloc(len);
                 if (data != nullptr && src != nullptr)
                 {
-                    if constexpr (mem_type == MemType::GPU)
-                    {
-                        cudaMemcpy(data, src, length * sizeof(float), cudaMemcpyHostToDevice);
-                    }
-                    else // UM or CPU
-                    {
-                        std::memcpy(data, src, length * sizeof(float));
-                    }
+                    CopyMemory(data, src, static_cast<std::size_t>(length), mem_type, MemType::CPU);
                 }
             }
 
@@ -117,14 +89,7 @@ namespace qlm
             {
                 if (data != nullptr && dst != nullptr && len == length)
                 {
-                    if constexpr (mem_type == MemType::GPU)
-                    {
-                        cudaMemcpy(dst, data, length * sizeof(float), cudaMemcpyDeviceToHost);
-                    }
-                    else // UM or CPU
-                    {
-                        std::memcpy(dst, data, length * sizeof(float));
-                    }
+                    CopyMemory(dst, data, static_cast<std::size_t>(length), MemType::CPU, mem_type);
                 }
             }
 
