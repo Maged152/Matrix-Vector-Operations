@@ -1,4 +1,5 @@
 #include "matrix_vector_op.hpp"
+#include "memory.hpp"
 #include <curand_kernel.h>
 
 
@@ -9,29 +10,26 @@ namespace qlm
 	{}
 
 	// Parameterized constructor
-	Matrix::Matrix(int rows, int columns, const int _stride) : rows(rows), columns(columns)
+	Matrix::Matrix(int rows, int columns, const int _stride)
 	{
-		if (_stride > 0 && _stride >= columns)
-			stride = _stride;
-		else
-			stride = columns;
-		
-		cudaMalloc(&data, stride * rows * sizeof(float));
+		Alloc(rows, columns, _stride);
 	}
 
 	// Copy constructor
-	Matrix::Matrix(const Matrix& other) : columns(other.columns), rows(other.rows), stride(other.stride)
+	Matrix::Matrix(const Matrix& other)
 	{
-		cudaMalloc(&data, stride * rows * sizeof(float));
-        cudaMemcpy(data, other.data, stride * rows * sizeof(float), cudaMemcpyDeviceToDevice);
+		if (other.data != nullptr && other.rows > 0 && other.columns > 0)
+		{
+			Alloc(other.rows, other.columns, other.stride);
+			cudaMemcpy(data, other.data, static_cast<std::size_t>(stride) * rows * sizeof(float), cudaMemcpyDeviceToDevice);
+		}
 	}
 
 	// Destructor
 	Matrix::~Matrix() 
 	{
+		FreeMemory(data, MemType::GPU);
 		rows = columns = stride = 0;
-		if (data != nullptr)
-			cudaFree(data);
 	}
 
 	// Setter for individual element (host to device)
@@ -74,11 +72,22 @@ namespace qlm
     void Matrix::Alloc(const int rows, const int columns, const int stride)
     {
         if (data != nullptr)
-            cudaFree(data);
-        this->rows = rows;
-        this->columns = columns;
-		this->stride = (stride > 0 && stride >= columns) ? stride : columns;
-        cudaMalloc(&data, rows * stride * sizeof(float));
+        {
+            FreeMemory(data, MemType::GPU);
+            data = nullptr;
+        }
+
+        this->rows = 0;
+        this->columns = 0;
+        this->stride = 0;
+
+        if (rows > 0 && columns > 0)
+        {
+            this->stride = (stride > 0 && stride >= columns) ? stride : columns;
+            data = AllocMemory(static_cast<std::size_t>(rows) * this->stride, MemType::GPU);
+            this->rows = rows;
+            this->columns = columns;
+        }
     }
     
     void Matrix::FromCPU(const float* src, const int num_rows, const int num_stride)

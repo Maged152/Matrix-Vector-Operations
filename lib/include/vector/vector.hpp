@@ -7,6 +7,7 @@
 #include <iomanip>
 #include <cmath>
 #include "types.hpp"
+#include "memory.hpp"
 
 namespace qlm
 {
@@ -17,22 +18,6 @@ namespace qlm
             float* data = nullptr;
             int length = 0;
 
-            void Release()
-            {
-                if (data != nullptr)
-                {
-                    if constexpr (mem_type == MemType::CPU)
-                    {
-                        delete[] data;
-                    }
-                    else // GPU or UM
-                    {
-                        cudaFree(data);
-                    }
-                    data = nullptr;
-                }
-            }
-
         public:
             Vector() = default;
             Vector(int length) : length(length)
@@ -42,18 +27,21 @@ namespace qlm
             Vector(const Vector& other) : length(other.length)
             {
                 Alloc(length);
-                if constexpr (mem_type == MemType::GPU)
+                if (data != nullptr && other.data != nullptr)
                 {
-                    cudaMemcpy(data, other.data, length * sizeof(float), cudaMemcpyDeviceToDevice);
-                }
-                else // UM or CPU
-                {
-                    std::memcpy(data, other.data, length * sizeof(float));
+                    if constexpr (mem_type == MemType::GPU)
+                    {
+                        cudaMemcpy(data, other.data, length * sizeof(float), cudaMemcpyDeviceToDevice);
+                    }
+                    else // UM or CPU
+                    {
+                        std::memcpy(data, other.data, length * sizeof(float));
+                    }
                 }
             }
             ~Vector()
             {
-                Release();
+                FreeMemory(data, mem_type);
             }
 
         public:
@@ -99,22 +87,13 @@ namespace qlm
 
             void Alloc(const int len)
             {
-                Release();
-                length = len;
-                if (length > 0)
+                FreeMemory(data, mem_type);
+                length = 0;
+
+                if (len > 0)
                 {
-                    if constexpr (mem_type == MemType::CPU)
-                    {
-                        data = new float[length];
-                    }
-                    else if constexpr (mem_type == MemType::GPU)
-                    {
-                        cudaMalloc(&data, length * sizeof(float));
-                    }
-                    else // UM
-                    {
-                        cudaMallocManaged(&data, length * sizeof(float));
-                    }
+                    data = AllocMemory(static_cast<std::size_t>(len), mem_type);
+                    length = len;
                 }
             }
 

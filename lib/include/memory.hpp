@@ -46,7 +46,7 @@ namespace qlm
         return ptr;
     }
 
-    inline void FreeMemory(float* const ptr, const MemType mem_type) noexcept
+    inline void FreeMemory(float*& ptr, const MemType mem_type) noexcept
     {
         if (ptr == nullptr)
         {
@@ -57,15 +57,18 @@ namespace qlm
         {
             case MemType::CPU:
                 delete[] ptr;
+                ptr = nullptr;
                 break;
 
             case MemType::GPU:
             case MemType::UM:
                 (void)cudaFree(ptr);
+                ptr = nullptr;
                 break;
 
             case MemType::PINNED:
                 (void)cudaFreeHost(ptr);
+                ptr = nullptr;
                 break;
         }
     }
