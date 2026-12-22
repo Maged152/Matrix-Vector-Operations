@@ -1,12 +1,13 @@
 #pragma once
-
+#include <cuda_runtime.h>
 namespace qlm
 {
 	enum class MemType
 	{
 		CPU,
 		GPU,
-		UM
+		UM,
+		PINNED
 	};
 
 	enum class BroadCast

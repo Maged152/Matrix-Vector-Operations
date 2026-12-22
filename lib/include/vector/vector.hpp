@@ -6,7 +6,6 @@
 #include <iostream>
 #include <iomanip>
 #include <cmath>
-#include <cuda_runtime.h>
 #include "types.hpp"
 
 namespace qlm
