@@ -10,14 +10,14 @@ namespace qlm
     }
     
     template<MemType mem_type>
-    void Mean(const Vector<mem_type>& src, Array<1, mem_type>& result)
+    void Mean(const Vector<mem_type>& src, Array<1, mem_type>& result, cudaStream_t stream)
 	{
-        Sum(src, result);
+        Sum(src, result, stream);
         const int length = src.Length();  
-        Div_Cuda<<<1, 1>>>(result.Data(), length);
+        Div_Cuda<<<1, 1, 0, stream>>>(result.Data(), length);
         cudaDeviceSynchronize();
     }
 
-    template void Mean<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&);
-    template void Mean<MemType::UM>(const Vector<MemType::UM>&, Array<1, MemType::UM>&);
+    template void Mean<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&, cudaStream_t);
+    template void Mean<MemType::UM>(const Vector<MemType::UM>&, Array<1, MemType::UM>&, cudaStream_t);
 }

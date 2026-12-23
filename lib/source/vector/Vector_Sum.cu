@@ -89,7 +89,7 @@ namespace qlm
     */
 
     template<MemType mem_type>
-    void Sum(const Vector<mem_type>& src, Array<1, mem_type>& result)
+    void Sum(const Vector<mem_type>& src, Array<1, mem_type>& result, cudaStream_t stream)
 	{
         const int length = src.Length();
 
@@ -104,10 +104,10 @@ namespace qlm
         const int block_size = BLOCK_SIZE;
         const int num_blocks = (length + (block_size * 2) - 1) / (block_size * 2);
         
-        VectorSum_Cuda<<<num_blocks, block_size>>>(src.Data(), length, result.Data());
+        VectorSum_Cuda<<<num_blocks, block_size, 0, stream>>>(src.Data(), length, result.Data());
         cudaDeviceSynchronize();
 	}
 
-    template void Sum<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&);
-    template void Sum<MemType::UM>(const Vector<MemType::UM>&, Array<1, MemType::UM>&);
+    template void Sum<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&, cudaStream_t);
+    template void Sum<MemType::UM>(const Vector<MemType::UM>&, Array<1, MemType::UM>&, cudaStream_t);
 }

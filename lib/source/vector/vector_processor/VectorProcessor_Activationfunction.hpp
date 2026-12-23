@@ -34,7 +34,7 @@ namespace qlm
     
     // ---- Generic host-side activation function ----
     template<MemType mem_type, auto Op>
-    static inline void VectorProcessor_Activation(const Vector<mem_type>& src, Vector<mem_type>& dst)
+    static inline void VectorProcessor_Activation(const Vector<mem_type>& src, Vector<mem_type>& dst, cudaStream_t stream)
     {
         const int length = src.Length();
 
@@ -46,7 +46,7 @@ namespace qlm
 
         const int block_size = 256;
         const int num_blocks = (length + block_size - 1) / block_size;
-        VectorActivation_Cuda<Op><<<num_blocks, block_size>>>(src.Data(), dst.Data(), length);
+        VectorActivation_Cuda<Op><<<num_blocks, block_size, 0, stream>>>(src.Data(), dst.Data(), length);
         cudaDeviceSynchronize();
     }
 }
