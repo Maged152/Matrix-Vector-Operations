@@ -1,6 +1,7 @@
 #include "matrix_vector_op.hpp"
 #include "memory.hpp"
 #include <curand_kernel.h>
+#include <utility>
 
 
 namespace qlm
@@ -21,8 +22,27 @@ namespace qlm
 		if (other.data != nullptr && other.rows > 0 && other.columns > 0)
 		{
 			Alloc(other.rows, other.columns, other.stride);
-			CopyMemory(data, other.data, static_cast<std::size_t>(stride) * rows, MemType::GPU, MemType::GPU);
+			try
+			{
+				CopyMemory(data, other.data, static_cast<std::size_t>(stride) * rows, MemType::GPU, MemType::GPU);
+			}
+			catch (...)
+			{
+				FreeMemory(data, MemType::GPU);
+				rows = columns = stride = 0;
+				throw;
+			}
 		}
+	}
+
+	// Move constructor
+	Matrix::Matrix(Matrix&& other) noexcept
+		: data(other.data), columns(other.columns), rows(other.rows), stride(other.stride)
+	{
+		other.data = nullptr;
+		other.columns = 0;
+		other.rows = 0;
+		other.stride = 0;
 	}
 
 	// Destructor
@@ -30,6 +50,35 @@ namespace qlm
 	{
 		FreeMemory(data, MemType::GPU);
 		rows = columns = stride = 0;
+	}
+
+	// Copy assignment
+	Matrix& Matrix::operator=(const Matrix& other)
+	{
+		if (this != &other)
+		{
+			Matrix copy(other);
+			*this = std::move(copy);
+		}
+		return *this;
+	}
+
+	// Move assignment
+	Matrix& Matrix::operator=(Matrix&& other) noexcept
+	{
+		if (this != &other)
+		{
+			FreeMemory(data, MemType::GPU);
+			data = other.data;
+			columns = other.columns;
+			rows = other.rows;
+			stride = other.stride;
+			other.data = nullptr;
+			other.columns = 0;
+			other.rows = 0;
+			other.stride = 0;
+		}
+		return *this;
 	}
 
 	// Setter for individual element (host to device)

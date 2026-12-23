@@ -17,7 +17,11 @@ namespace qlm
             Matrix();
             Matrix(const int rows, const int columns, const int stride = -1);
             Matrix(const Matrix& other);
+            Matrix(Matrix&& other) noexcept;
             ~Matrix();
+
+            Matrix& operator=(const Matrix& other);
+            Matrix& operator=(Matrix&& other) noexcept;
 
         public:
             void Set(const int r, const int c, const float value);

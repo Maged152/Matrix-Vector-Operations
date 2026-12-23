@@ -6,6 +6,7 @@
 #include <iostream>
 #include <iomanip>
 #include <cmath>
+#include <utility>
 #include "types.hpp"
 #include "memory.hpp"
 
@@ -24,17 +25,54 @@ namespace qlm
             {
                 Alloc(length);
             }
-            Vector(const Vector& other) : length(other.length)
+            Vector(const Vector& other)
             {
-                Alloc(length);
-                if (data != nullptr && other.data != nullptr)
+                if (other.data != nullptr && other.length > 0)
                 {
-                    CopyMemory(data, other.data, static_cast<std::size_t>(length), mem_type, mem_type);
+                    data = AllocMemory(static_cast<std::size_t>(other.length), mem_type);
+                    try
+                    {
+                        CopyMemory(data, other.data, static_cast<std::size_t>(other.length), mem_type, mem_type);
+                        length = other.length;
+                    }
+                    catch (...)
+                    {
+                        FreeMemory(data, mem_type);
+                        throw;
+                    }
                 }
+            }
+            Vector(Vector&& other) noexcept : data(other.data), length(other.length)
+            {
+                other.data = nullptr;
+                other.length = 0;
             }
             ~Vector()
             {
                 FreeMemory(data, mem_type);
+            }
+
+            Vector& operator=(const Vector& other)
+            {
+                if (this != &other)
+                {
+                    Vector copy(other);
+                    *this = std::move(copy);
+                }
+                return *this;
+            }
+
+            Vector& operator=(Vector&& other) noexcept
+            {
+                if (this != &other)
+                {
+                    FreeMemory(data, mem_type);
+                    data = other.data;
+                    length = other.length;
+                    other.data = nullptr;
+                    other.length = 0;
+                }
+                return *this;
             }
 
         public:
