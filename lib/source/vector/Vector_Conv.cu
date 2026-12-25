@@ -121,12 +121,13 @@ namespace qlm
 		if (kernel_length > input_length)
 			throw std::runtime_error("kernel length must be less than or equal to input length.");
 
-		cudaMemcpyToSymbol(CudaConstMem_ptr, kernel.Data(), kernel_length * sizeof(float));
+		const cudaError_t err = cudaMemcpyToSymbol(CudaConstMem_ptr, kernel.Data(), kernel_length * sizeof(float), 0, cudaMemcpyDefault);
+		if (err != cudaSuccess)
+			throw std::runtime_error(cudaGetErrorString(err));
 		
 		const int block_size = 256;
 		const int num_blocks = (output_length + block_size - 1) / block_size;
-		const int extra_size = kernel_length - 1;
-		const int shared_mem_size = (block_size + extra_size) * sizeof(float);
+		const int shared_mem_size = (block_size + kernel_length) * sizeof(float);
 
 		bool use_shared_mem = output_length % block_size == 0 ; // only use shared memory when all threads in the last block are used
 

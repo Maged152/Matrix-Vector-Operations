@@ -109,7 +109,9 @@ namespace qlm
             throw std::runtime_error("Kernel size exceeds constant memory limit.");
 
         // copy kernel to constant memory
-        cudaMemcpyToSymbol(CudaConstMem_ptr, kernel.data, kernel_size);
+        const cudaError_t err = cudaMemcpyToSymbol(CudaConstMem_ptr, kernel.data, kernel_size, 0, cudaMemcpyDefault);
+        if (err != cudaSuccess)
+            throw std::runtime_error(cudaGetErrorString(err));
 
         // launch params
         const int num_threads_per_block = 16;
