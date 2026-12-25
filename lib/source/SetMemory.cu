@@ -1,0 +1,54 @@
+#include "memory.hpp"
+#include <algorithm>
+
+namespace qlm
+{
+    namespace
+    {
+        __global__ void SetMemory_Cuda(float* ptr, const std::size_t length, const float value)
+        {
+            const std::size_t idx = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+            if (idx < length)
+            {
+                ptr[idx] = value;
+            }
+        }
+    }
+
+    void SetMemory(float* const ptr, const std::size_t length, const float value,
+                   const MemType mem_type, cudaStream_t stream)
+    {
+        if (ptr == nullptr || length == 0)
+        {
+            return;
+        }
+
+        switch (mem_type)
+        {
+            case MemType::CPU:
+            case MemType::PINNED:
+            case MemType::UM:
+                std::fill(ptr, ptr + length, value);
+                return;
+
+            case MemType::GPU:
+                break;
+
+            default:
+                throw std::invalid_argument("Unknown memory type");
+        }
+
+        // Ignore any pre-existing sticky CUDA error so it is not attributed to this call.
+        (void)cudaGetLastError();
+
+        constexpr int block_size = 256;
+        const std::size_t num_blocks = (length + block_size - 1) / block_size;
+        SetMemory_Cuda<<<static_cast<unsigned int>(num_blocks), block_size, 0, stream>>>(ptr, length, value);
+
+        const cudaError_t launch_err = cudaGetLastError();
+        if (launch_err != cudaSuccess)
+        {
+            throw std::runtime_error(cudaGetErrorString(launch_err));
+        }
+    }
+}

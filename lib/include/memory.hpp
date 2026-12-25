@@ -108,6 +108,9 @@ namespace qlm
         }
     }
 
+    // Fill a contiguous buffer with a single value.
+    void SetMemory(float* ptr, std::size_t length, const float value, const MemType mem_type, cudaStream_t stream = 0);
+
     inline void FreeMemory(float*& ptr, const MemType mem_type) noexcept
     {
         if (ptr == nullptr)
