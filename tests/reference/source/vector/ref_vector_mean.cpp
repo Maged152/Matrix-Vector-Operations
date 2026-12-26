@@ -7,6 +7,7 @@ namespace test
 	template<qlm::MemType mem_type>
 	void test::Mean(const qlm::Vector<mem_type>& src, float& dst)
 	{
+		dst = 0.0f;
 		Sum(src, dst);
 		dst /= src.Length();
 	}

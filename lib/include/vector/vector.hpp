@@ -138,8 +138,18 @@ namespace qlm
                     if (data != nullptr && length > 0)
                     {
                         int device_id = 0;
-                        cudaGetDevice(&device_id);
-                        cudaMemPrefetchAsync(data, length * sizeof(float), device_id);
+                        if (cudaGetDevice(&device_id) == cudaSuccess)
+                        {
+                            if (cudaMemPrefetchAsync(data, length * sizeof(float), device_id) != cudaSuccess)
+                            {
+                                // Prefetch is only a hint; clear the sticky error if it is unsupported.
+                                (void)cudaGetLastError();
+                            }
+                        }
+                        else
+                        {
+                            (void)cudaGetLastError();
+                        }
                     }
                 }
             }

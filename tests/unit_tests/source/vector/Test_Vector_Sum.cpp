@@ -27,7 +27,7 @@ TEST_P(VectorSum, Test_VectorSum)
     qlm::Timer<qlm::usec> timer_cpu;
     qlm::Timer<qlm::usec> timer_gpu;
 
-    float dst_cpu;
+    float dst_cpu = 0.0f;
     qlm::Array<1, qlm::MemType::UM> dst_gpu;
 
     // input vector
@@ -40,6 +40,9 @@ TEST_P(VectorSum, Test_VectorSum)
     timer_cpu.Start();
     test::Sum(src, dst_cpu);
     timer_cpu.End();
+
+    // Sum accumulates into the existing result value; initialize it first.
+    qlm::SetMemory(dst_gpu.Data(), 1, 0.0f, qlm::MemType::UM);
 
     // run gpu code
     timer_gpu.Start();

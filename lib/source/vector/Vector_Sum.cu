@@ -4,16 +4,6 @@
 
 namespace qlm
 {
-    __device__ void WarpReduce(volatile float* partial_sum, const int tid) 
-    {
-        partial_sum[tid] += partial_sum[tid + 32];
-        partial_sum[tid] += partial_sum[tid + 16];
-        partial_sum[tid] += partial_sum[tid + 8];
-        partial_sum[tid] += partial_sum[tid + 4];
-        partial_sum[tid] += partial_sum[tid + 2];
-        partial_sum[tid] += partial_sum[tid + 1];
-    }
-
     __global__ void VectorSum_Cuda(const float* in, const int length, float* result)
     {
         const int tid = threadIdx.x;
@@ -22,11 +12,12 @@ namespace qlm
         __shared__ float partial_sum[BLOCK_SIZE];
 
         // Load elements & do first add of reduction
+        const float first_element = (gid < length) ? in[gid] : 0.0f;
         const float second_element = (gid + blockDim.x < length) ? in[gid + blockDim.x] : 0.0f;
-        partial_sum[tid] = in[gid] + second_element;
+        partial_sum[tid] = first_element + second_element;
         __syncthreads();
 
-        for (int s = blockDim.x / 2; s > 32; s >>= 1) 
+        for (int s = blockDim.x / 2; s > 0; s >>= 1) 
         { 
             if (tid < s)
             {
@@ -34,10 +25,6 @@ namespace qlm
             }
             __syncthreads();
         }
-
-        // last warp
-        if (tid < 32) 
-            WarpReduce(partial_sum, tid);
 
         if (tid == 0) 
         {

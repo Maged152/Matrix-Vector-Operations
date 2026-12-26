@@ -41,6 +41,9 @@ TEST_P(VectorMean, Test_VectorMean)
     test::Mean(src, dst_cpu);
     timer_cpu.End();
 
+    // Mean uses Sum internally; initialize the accumulated result first.
+    qlm::SetMemory(dst_gpu.Data(), 1, 0.0f, qlm::MemType::UM);
+
     // run gpu code
     timer_gpu.Start();
     qlm::Mean(src, dst_gpu);
