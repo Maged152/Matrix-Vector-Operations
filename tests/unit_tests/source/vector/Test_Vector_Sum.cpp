@@ -36,6 +36,9 @@ TEST_P(VectorSum, Test_VectorSum)
     // random initialization
     src.RandomInit(min_val, max_val);
 
+    cudaStream_t stream;
+    cudaStreamCreate(&stream);
+
     // run cpu code
     timer_cpu.Start();
     test::Sum(src, dst_cpu);
@@ -46,7 +49,8 @@ TEST_P(VectorSum, Test_VectorSum)
 
     // run gpu code
     timer_gpu.Start();
-    qlm::Sum(src, dst_gpu);
+    qlm::Sum(src, dst_gpu, stream);
+    cudaStreamSynchronize(stream);
     timer_gpu.End();
 
     // print time
@@ -56,6 +60,8 @@ TEST_P(VectorSum, Test_VectorSum)
     bool res = test::TestCompare_SNR(dst_cpu, dst_gpu, threshold);
 
     EXPECT_EQ(res, true);
+
+    cudaStreamDestroy(stream);
 }
 
 

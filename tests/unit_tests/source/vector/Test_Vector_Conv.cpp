@@ -43,6 +43,9 @@ TEST_P(VectorConv, Test_VectorConv)
     input.RandomInit(min_val, max_val);
     kernel.RandomInit(min_val, max_val);
 
+    cudaStream_t stream;
+    cudaStreamCreate(&stream);
+
     qlm::Timer<qlm::usec> timer_cpu;
     qlm::Timer<qlm::usec> timer_gpu;
 
@@ -53,7 +56,8 @@ TEST_P(VectorConv, Test_VectorConv)
 
     // Run GPU code
     timer_gpu.Start();
-    qlm::Conv(input, kernel, output_gpu, mode);
+    qlm::Conv(input, kernel, output_gpu, mode, stream);
+    cudaStreamSynchronize(stream);
     timer_gpu.End();
 
     // Print time
@@ -62,6 +66,8 @@ TEST_P(VectorConv, Test_VectorConv)
     // Compare results using SNR
     bool res = test::TestCompare_SNR(output_cpu, output_gpu, snr_threshold_db);
     EXPECT_EQ(res, true);
+
+    cudaStreamDestroy(stream);
 }
 
 INSTANTIATE_TEST_CASE_P(

@@ -37,16 +37,8 @@ namespace qlm
     static inline void VectorProcessor_Activation(const Vector<mem_type>& src, Vector<mem_type>& dst, cudaStream_t stream)
     {
         const int length = src.Length();
-
-        if constexpr (mem_type == MemType::UM)
-        {
-            src.PrefetchToGPU();
-            dst.PrefetchToGPU();
-        }
-
         const int block_size = 256;
         const int num_blocks = (length + block_size - 1) / block_size;
         VectorActivation_Cuda<Op><<<num_blocks, block_size, 0, stream>>>(src.Data(), dst.Data(), length);
-        cudaDeviceSynchronize();
     }
 }

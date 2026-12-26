@@ -16,7 +16,6 @@ namespace qlm
         Sum(src, result, stream);
         const int length = src.Length();  
         Div_Cuda<<<1, 1, 0, stream>>>(result.Data(), length);
-        cudaDeviceSynchronize();
     }
 
     template void Mean<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&, cudaStream_t);

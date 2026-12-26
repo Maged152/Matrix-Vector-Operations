@@ -41,6 +41,9 @@ TEST_P(VectorScalarAdd, Test_VectorScalarAdd)
     // random initialization
     src.RandomInit(min_val, max_val);
 
+    cudaStream_t stream;
+    cudaStreamCreate(&stream);
+
     // run cpu code
     timer_cpu.Start();
     test::Add(src, val.Get(0), dst_cpu);
@@ -48,7 +51,8 @@ TEST_P(VectorScalarAdd, Test_VectorScalarAdd)
 
     // run gpu code
     timer_gpu.Start();
-    qlm::Add(src, val, dst_gpu);
+    qlm::Add(src, val, dst_gpu, stream);
+    cudaStreamSynchronize(stream);
     timer_gpu.End();
 
     // print time
@@ -58,6 +62,8 @@ TEST_P(VectorScalarAdd, Test_VectorScalarAdd)
     bool res = test::TestCompare(dst_cpu, dst_gpu, threshold);
 
     EXPECT_EQ(res, true);
+
+    cudaStreamDestroy(stream);
 }
 
 

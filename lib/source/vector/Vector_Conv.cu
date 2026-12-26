@@ -105,14 +105,6 @@ namespace qlm
 		const int kernel_length = kernel.Length();
 		const int output_length = output.Length();
 
-		if constexpr (mem_type == qlm::MemType::UM)
-		{
-			// Prefetch data to GPU
-			input.PrefetchToGPU();
-			kernel.PrefetchToGPU();
-			output.PrefetchToGPU();
-		}
-
 		// copy kernel to constant memory
 		if (kernel_length * sizeof(float) > USED_CONST_MEM_BYTES)
 			throw std::runtime_error("Kernel size exceeds constant memory limit.");
@@ -142,9 +134,6 @@ namespace qlm
 		}
 		else // mode == ConvMode::VALID
 			VectorConvValid_Cuda<<<num_blocks, block_size, 0, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
-
-		cudaDeviceSynchronize(); // Ensure the kernel execution is complete
-  
 	}
 
     template void Conv<MemType::GPU>(const Vector<MemType::GPU>&, const Vector<MemType::GPU>&, Vector<MemType::GPU>&, const qlm::ConvMode, cudaStream_t);

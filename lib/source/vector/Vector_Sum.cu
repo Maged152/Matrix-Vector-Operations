@@ -80,19 +80,11 @@ namespace qlm
 	{
         const int length = src.Length();
 
-        if constexpr (mem_type == qlm::MemType::UM)
-        {
-            // Prefetch data to GPU
-            src.PrefetchToGPU();
-            result.PrefetchToGPU();
-        }
-        
         // Launch kernel
         const int block_size = BLOCK_SIZE;
         const int num_blocks = (length + (block_size * 2) - 1) / (block_size * 2);
         
         VectorSum_Cuda<<<num_blocks, block_size, 0, stream>>>(src.Data(), length, result.Data());
-        cudaDeviceSynchronize();
 	}
 
     template void Sum<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&, cudaStream_t);
