@@ -18,9 +18,11 @@ file(GLOB_RECURSE gpu_source_files "${CMAKE_CURRENT_SOURCE_DIR}/source/*.cu")
 set(CMAKE_CUDA_FLAGS_DEBUG   "-G -O0")
 set(CMAKE_CUDA_FLAGS_RELEASE "-O3 -lineinfo --use_fast_math")
 
+FetchContent_MakeAvailable(thread_pool)
+
 # Create the static library
 add_library(${PROJECT_NAME} STATIC ${cpu_source_files} ${gpu_source_files})
-
+target_link_libraries(${PROJECT_NAME} PUBLIC qlm::ThreadPool)
 set_target_properties(${PROJECT_NAME} PROPERTIES 
                         CUDA_SEPARABLE_COMPILATION ON
                         CUDA_RESOLVE_DEVICE_SYMBOLS ON

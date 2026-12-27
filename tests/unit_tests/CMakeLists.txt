@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
-include(FetchDependencies)
+FetchContent_MakeAvailable(googletest)
+include(GoogleTest)
 
 # Find all test source files
 file(GLOB_RECURSE TEST_SOURCES source/*.cpp)

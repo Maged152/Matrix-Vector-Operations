@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.18)
 project(MVOp VERSION 1.0.0 LANGUAGES CUDA CXX)
 
-List (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+include(FetchDependencies)
 
 set(PARENT_PROJECT_NAME ${PROJECT_NAME})
 add_subdirectory(lib)
@@ -11,6 +12,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
     include(CTest)
     option(MVOp_BUILD_TESTING "Enable testing" ON)
     option(MVOp_BUILD_EXAMPLES "Enable examples" ON)
+    option(MVOp_BUILD_BENCHMARKS "Enable benchmarks" ON)
 endif()
 
 # Check if testing is enabled
@@ -23,4 +25,10 @@ endif()
 if(MVOp_BUILD_EXAMPLES)
     message(STATUS "Examples for ${PROJECT_NAME} are enabled")
     add_subdirectory(examples)
+endif()
+
+# Check if benchmarks are enabled
+if(MVOp_BUILD_BENCHMARKS)
+    message(STATUS "Benchmarks for ${PROJECT_NAME} are enabled")
+    add_subdirectory(benchmarks)
 endif()
