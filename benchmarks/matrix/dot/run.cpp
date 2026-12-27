@@ -1,0 +1,65 @@
+#include "call.hpp"
+
+#include "bench_common.hpp"
+#include "matrix_vector_op.hpp"
+#include "reference.hpp"
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+int main(int argc, char** argv)
+{
+    (void)argc;
+    (void)argv;
+
+    qlm::Timer<qlm::usec> timer{};
+
+    // case Parameters
+    const auto& [variant, param, size] = bench::BENCH_CASE;
+    const std::size_t count =
+        static_cast<std::size_t>(size) * static_cast<std::size_t>(size);
+
+    // prepare input Data
+    const std::vector<float> a = bench::MakeRandom(count, 0.0f, 1.0f);
+    const std::vector<float> b = bench::MakeRandom(count, 0.0f, 1.0f);
+
+    test::Matrix a_cpu(size, size);
+    test::Matrix b_cpu(size, size);
+    test::Matrix output_cpu(size, size);
+    std::copy(a.begin(), a.end(), a_cpu.data);
+    std::copy(b.begin(), b.end(), b_cpu.data);
+
+    qlm::Matrix a_gpu(size, size);
+    qlm::Matrix b_gpu(size, size);
+    qlm::Matrix output_gpu(size, size);
+    a_gpu.FromCPU(a.data(), size, size);
+    b_gpu.FromCPU(b.data(), size, size);
+
+    // Reference call
+    test::Dot(a_cpu, b_cpu, output_cpu);
+
+    // GPU calls
+    cudaStream_t stream;
+    cudaStreamCreate(&stream);
+
+    // warm-up
+    qlm::Dot(a_gpu, b_gpu, output_gpu);
+    cudaStreamSynchronize(stream);
+
+    timer.Start();
+    qlm::Dot(a_gpu, b_gpu, output_gpu);
+    cudaStreamSynchronize(stream);
+    timer.End();
+
+    // verify the result
+    const bench::CheckResult check = bench::VerifySNR(output_cpu, output_gpu, 100.0);
+
+    // print the results
+    bench::PrintMatrixResult("Dot", variant,
+                             std::to_string(size) + "x" + std::to_string(size),
+                             param, check, timer);
+
+    cudaStreamDestroy(stream);
+    return check.pass ? 0 : 1;
+}

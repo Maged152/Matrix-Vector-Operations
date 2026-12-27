@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <thread_pool.hpp>
 #include "matrix/matrix.hpp"
 #include "matrix/matrix_image.hpp"
 #include "vector/vector_generic.hpp"

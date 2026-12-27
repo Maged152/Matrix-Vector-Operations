@@ -1,0 +1,200 @@
+#pragma once
+
+#include <cuda_runtime.h>
+
+#include "matrix_vector_op.hpp"
+#include "timer.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <iomanip>
+#include <iostream>
+#include <random>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+inline constexpr qlm::MemType CpuMem = qlm::MemType::CPU;
+inline constexpr qlm::MemType GpuMem = qlm::MemType::GPU;
+
+using CpuVector = qlm::Vector<CpuMem>;
+using GpuVector = qlm::Vector<GpuMem>;
+using GpuElement = qlm::Array<1, GpuMem>;
+
+namespace bench
+{
+    struct CheckResult
+    {
+        bool pass = false;
+        std::string metric;
+        float actual = 0.0f;
+    };
+
+    inline std::string FormatGeneral(double value, int precision = 6)
+    {
+        if (!std::isfinite(value))
+        {
+            return "N/A";
+        }
+        std::ostringstream out;
+        out << std::setprecision(precision) << value;
+        return out.str();
+    }
+
+    inline CheckResult CheckSNR(double signal_energy, double noise_energy,
+                                double threshold_db)
+    {
+        if (!std::isfinite(signal_energy) || !std::isfinite(noise_energy))
+        {
+            return {false, "N/A"};
+        }
+        if (noise_energy == 0.0)
+        {
+            return {true, "inf", 0.0f};
+        }
+        if (signal_energy <= 0.0)
+        {
+            return {false, "-inf"};
+        }
+        const double snr_db = 10.0 * std::log10(signal_energy / noise_energy);
+        return {snr_db >= threshold_db, FormatGeneral(snr_db),
+                static_cast<float>(snr_db)};
+    }
+
+    inline CheckResult CheckScalarReduction(double ref, float actual)
+    {
+        if (!std::isfinite(ref) || !std::isfinite(static_cast<double>(actual)))
+        {
+            return {false, "non-finite"};
+        }
+        const double error = std::fabs(static_cast<double>(actual) - ref);
+        const double tolerance = 1e-4 * std::max(1.0, std::fabs(ref));
+        return {error <= tolerance, FormatGeneral(error), actual};
+    }
+
+    inline std::vector<float> MakeRandom(std::size_t count, float min_value, float max_value,
+                                         std::uint32_t seed = 0x5EED1234u)
+    {
+        std::mt19937 rng(seed);
+        std::uniform_real_distribution<float> dist(min_value, max_value);
+        std::vector<float> values(count);
+        for (float& value : values)
+        {
+            value = dist(rng);
+        }
+        return values;
+    }
+
+    inline void CheckCuda(cudaError_t err, const char* context)
+    {
+        if (err != cudaSuccess)
+        {
+            throw std::runtime_error(std::string(context) + ": " + cudaGetErrorString(err));
+        }
+    }
+
+    inline void CopyD2H(float* dst, const float* src, std::size_t count)
+    {
+        if (count == 0)
+        {
+            return;
+        }
+        CheckCuda(cudaMemcpy(dst, src, count * sizeof(float), cudaMemcpyDeviceToHost),
+                  "synchronous device-to-host copy");
+    }
+
+    inline CheckResult VerifyScalarReduction(double reference, const GpuElement& gpu_result)
+    {
+        float actual = 0.0f;
+        CopyD2H(&actual, gpu_result.Data(), 1);
+        return CheckScalarReduction(reference, actual);
+    }
+
+    inline CheckResult ComputeSNR(const float* reference, const float* actual,
+                                  std::size_t count, double threshold_db)
+    {
+        double signal_energy = 0.0;
+        double noise_energy = 0.0;
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            const double ref_value = static_cast<double>(reference[i]);
+            const double actual_value = static_cast<double>(actual[i]);
+            signal_energy += ref_value * ref_value;
+            const double noise = ref_value - actual_value;
+            noise_energy += noise * noise;
+        }
+        return CheckSNR(signal_energy, noise_energy, threshold_db);
+    }
+
+    inline CheckResult VerifySNR(const CpuVector& reference, const GpuVector& gpu_actual,
+                                 double threshold_db = 100.0)
+    {
+        const std::size_t count = static_cast<std::size_t>(reference.Length());
+        std::vector<float> downloaded(count, 0.0f);
+        CopyD2H(downloaded.data(), gpu_actual.Data(), count);
+        return ComputeSNR(reference.Data(), downloaded.data(), count, threshold_db);
+    }
+
+    template <typename MatrixRef>
+    inline CheckResult VerifySNR(const MatrixRef& reference, const qlm::Matrix& gpu_actual,
+                                 double threshold_db = 100.0)
+    {
+        const std::size_t count =
+            static_cast<std::size_t>(reference.rows) * static_cast<std::size_t>(reference.columns);
+        std::vector<float> downloaded(count, 0.0f);
+        CopyD2H(downloaded.data(), gpu_actual.data, count);
+        return ComputeSNR(reference.data, downloaded.data(), count, threshold_db);
+    }
+
+    inline void PrintResultHeader(const char* operation, const char* variant,
+                                  const std::string& size, const char* param)
+    {
+        std::cout << "operation=" << operation
+                  << " variant=" << variant
+                  << " size=" << size
+                  << " param=" << param << '\n';
+    }
+
+    inline void PrintResultSummary(const CheckResult& check,
+                                   const qlm::Timer<qlm::usec>& timer)
+    {
+        std::cout << "snr=" << check.metric << " dB"
+                  << " gpu_time=" << timer.ElapsedString()
+                  << " status=" << (check.pass ? "PASS" : "FAIL")
+                  << '\n';
+    }
+
+    inline void PrintScalarResult(const char* operation, const char* variant, int size,
+                                  const char* param, double cpu_result,
+                                  const CheckResult& check,
+                                  const qlm::Timer<qlm::usec>& timer)
+    {
+        PrintResultHeader(operation, variant, std::to_string(size), param);
+        std::cout << "cpu_result=" << FormatGeneral(cpu_result, 9)
+                  << " gpu_result=" << FormatGeneral(static_cast<double>(check.actual), 9)
+                  << " max_error=" << check.metric
+                  << " gpu_time=" << timer.ElapsedString()
+                  << " status=" << (check.pass ? "PASS" : "FAIL")
+                  << '\n';
+    }
+
+    inline void PrintVectorResult(const char* operation, const char* variant, int size,
+                                  const char* param, const CheckResult& check,
+                                  const qlm::Timer<qlm::usec>& timer)
+    {
+        PrintResultHeader(operation, variant, std::to_string(size), param);
+        PrintResultSummary(check, timer);
+    }
+
+    inline void PrintMatrixResult(const char* operation, const char* variant,
+                                  const std::string& size, const char* param,
+                                  const CheckResult& check,
+                                  const qlm::Timer<qlm::usec>& timer)
+    {
+        PrintResultHeader(operation, variant, size, param);
+        PrintResultSummary(check, timer);
+    }
+}

@@ -1,0 +1,14 @@
+add_benchmarks(bench_vector
+    conv_full_3
+    conv_same_3
+    conv_valid_3
+    conv_full_13
+    conv_same_13
+    conv_valid_13
+    conv_full_63
+    conv_same_63
+    conv_valid_63
+    conv_full_64
+    conv_same_64
+    conv_valid_64
+)
