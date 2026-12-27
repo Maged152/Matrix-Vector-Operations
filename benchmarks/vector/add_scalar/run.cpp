@@ -12,6 +12,7 @@ int main(int argc, char** argv)
     (void)argc;
     (void)argv;
 
+    qlm::Timer<qlm::usec> reference_timer{};
     qlm::Timer<qlm::usec> timer{};
 
     // case Parameters
@@ -32,7 +33,9 @@ int main(int argc, char** argv)
     GpuVector output_gpu(length);
 
     // Reference call
+    reference_timer.Start();
     test::Add<qlm::MemType::CPU>(input_cpu, scalar_value, output_cpu);
+    reference_timer.End();
 
     // GPU calls
     cudaStream_t stream;
@@ -51,7 +54,7 @@ int main(int argc, char** argv)
     const bench::CheckResult check = bench::VerifySNR(output_cpu, output_gpu, 100.0);
 
     // print the results
-    bench::PrintVectorResult("Add", variant, length, param, check, timer);
+    bench::PrintVectorResult("Add", variant, length, param, check, reference_timer, timer);
 
     cudaStreamDestroy(stream);
     return check.pass ? 0 : 1;

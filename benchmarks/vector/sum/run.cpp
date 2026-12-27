@@ -10,6 +10,7 @@ int main(int argc, char** argv)
     (void)argc;
     (void)argv;
 
+    qlm::Timer<qlm::usec> reference_timer{};
     qlm::Timer<qlm::usec> timer{};
 
     // case Parameters
@@ -28,7 +29,9 @@ int main(int argc, char** argv)
     GpuElement result_gpu;
 
     // Reference call
+    reference_timer.Start();
     test::Sum<qlm::MemType::CPU>(input_cpu, result_cpu);
+    reference_timer.End();
 
     // GPU calls
     cudaStream_t stream;
@@ -49,7 +52,7 @@ int main(int argc, char** argv)
     const bench::CheckResult check = bench::VerifyScalarReduction(static_cast<double>(result_cpu), result_gpu);
 
     // print the results
-    bench::PrintScalarResult("Sum", variant, length, param, result_cpu, check, timer);
+    bench::PrintScalarResult("Sum", variant, length, param, result_cpu, check, reference_timer, timer);
 
     cudaStreamDestroy(stream);
     return check.pass ? 0 : 1;

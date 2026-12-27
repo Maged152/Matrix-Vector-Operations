@@ -44,6 +44,17 @@ namespace bench
         return out.str();
     }
 
+    inline std::string FormatFixed(double value, int precision = 3)
+    {
+        if (!std::isfinite(value))
+        {
+            return "N/A";
+        }
+        std::ostringstream out;
+        out << std::fixed << std::setprecision(precision) << value;
+        return out.str();
+    }
+
     inline CheckResult CheckSNR(double signal_energy, double noise_energy,
                                 double threshold_db)
     {
@@ -149,52 +160,81 @@ namespace bench
         return ComputeSNR(reference.data, downloaded.data(), count, threshold_db);
     }
 
-    inline void PrintResultHeader(const char* operation, const char* variant,
-                                  const std::string& size, const char* param)
+    inline void PrintField(const char* label, const std::string& value)
     {
-        std::cout << "operation=" << operation
-                  << " variant=" << variant
-                  << " size=" << size
-                  << " param=" << param << '\n';
+        std::cout << std::left << std::setw(11) << label << ": " << value << '\n';
     }
 
-    inline void PrintResultSummary(const CheckResult& check,
-                                   const qlm::Timer<qlm::usec>& timer)
+    inline void PrintResultHeader(const char* operation, const char* variant)
     {
-        std::cout << "snr=" << check.metric << " dB"
-                  << " gpu_time=" << timer.ElapsedString()
-                  << " status=" << (check.pass ? "PASS" : "FAIL")
-                  << '\n';
+        std::cout << "=== " << operation << " [" << variant << "] ===\n";
+    }
+
+    inline void PrintCaseFields(const std::string& size, const char* param)
+    {
+        PrintField("Size", size);
+        PrintField("Param", param[0] == '\0' ? "-" : param);
+    }
+
+    inline std::string FormatSpeedup(double cpu_time, double gpu_time)
+    {
+        if (!std::isfinite(cpu_time) || !std::isfinite(gpu_time) || gpu_time <= 0.0)
+        {
+            return "N/A";
+        }
+        return FormatGeneral(cpu_time / gpu_time, 3) + "x";
+    }
+
+    inline void PrintTimingFields(const qlm::Timer<qlm::usec>& reference_timer,
+                                  const qlm::Timer<qlm::usec>& gpu_timer)
+    {
+        const double cpu_us = static_cast<double>(reference_timer.Elapsed());
+        const double gpu_us = static_cast<double>(gpu_timer.Elapsed());
+        PrintField("CPU time", FormatFixed(cpu_us / 1000.0, 3) + " ms");
+        PrintField("GPU time", FormatFixed(gpu_us / 1000.0, 3) + " ms");
+        PrintField("Speedup", FormatSpeedup(cpu_us, gpu_us));
     }
 
     inline void PrintScalarResult(const char* operation, const char* variant, int size,
                                   const char* param, double cpu_result,
                                   const CheckResult& check,
-                                  const qlm::Timer<qlm::usec>& timer)
+                                  const qlm::Timer<qlm::usec>& reference_timer,
+                                  const qlm::Timer<qlm::usec>& gpu_timer)
     {
-        PrintResultHeader(operation, variant, std::to_string(size), param);
-        std::cout << "cpu_result=" << FormatGeneral(cpu_result, 9)
-                  << " gpu_result=" << FormatGeneral(static_cast<double>(check.actual), 9)
-                  << " max_error=" << check.metric
-                  << " gpu_time=" << timer.ElapsedString()
-                  << " status=" << (check.pass ? "PASS" : "FAIL")
-                  << '\n';
+        PrintResultHeader(operation, variant);
+        PrintField("Status", check.pass ? "PASS" : "FAIL");
+        PrintCaseFields(std::to_string(size), param);
+        PrintTimingFields(reference_timer, gpu_timer);
+        PrintField("CPU result", FormatGeneral(cpu_result, 9));
+        PrintField("GPU result", FormatGeneral(static_cast<double>(check.actual), 9));
+        PrintField("Max error", check.metric);
+        std::cout << '\n';
     }
 
     inline void PrintVectorResult(const char* operation, const char* variant, int size,
                                   const char* param, const CheckResult& check,
-                                  const qlm::Timer<qlm::usec>& timer)
+                                  const qlm::Timer<qlm::usec>& reference_timer,
+                                  const qlm::Timer<qlm::usec>& gpu_timer)
     {
-        PrintResultHeader(operation, variant, std::to_string(size), param);
-        PrintResultSummary(check, timer);
+        PrintResultHeader(operation, variant);
+        PrintField("Status", check.pass ? "PASS" : "FAIL");
+        PrintCaseFields(std::to_string(size), param);
+        PrintTimingFields(reference_timer, gpu_timer);
+        PrintField("SNR", check.metric + " dB");
+        std::cout << '\n';
     }
 
     inline void PrintMatrixResult(const char* operation, const char* variant,
                                   const std::string& size, const char* param,
                                   const CheckResult& check,
-                                  const qlm::Timer<qlm::usec>& timer)
+                                  const qlm::Timer<qlm::usec>& reference_timer,
+                                  const qlm::Timer<qlm::usec>& gpu_timer)
     {
-        PrintResultHeader(operation, variant, size, param);
-        PrintResultSummary(check, timer);
+        PrintResultHeader(operation, variant);
+        PrintField("Status", check.pass ? "PASS" : "FAIL");
+        PrintCaseFields(size, param);
+        PrintTimingFields(reference_timer, gpu_timer);
+        PrintField("SNR", check.metric + " dB");
+        std::cout << '\n';
     }
 }

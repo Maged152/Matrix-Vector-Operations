@@ -13,12 +13,12 @@ int main(int argc, char** argv)
     (void)argc;
     (void)argv;
 
+    qlm::Timer<qlm::usec> reference_timer{};
     qlm::Timer<qlm::usec> timer{};
 
     // case Parameters
     const auto& [variant, param, size] = bench::BENCH_CASE;
-    const std::size_t count =
-        static_cast<std::size_t>(size) * static_cast<std::size_t>(size);
+    const std::size_t count = static_cast<std::size_t>(size) * static_cast<std::size_t>(size);
 
     // prepare input Data
     const std::vector<float> a = bench::MakeRandom(count, 0.0f, 1.0f);
@@ -37,7 +37,9 @@ int main(int argc, char** argv)
     b_gpu.FromCPU(b.data(), size, size);
 
     // Reference call
+    reference_timer.Start();
     test::Dot(a_cpu, b_cpu, output_cpu);
+    reference_timer.End();
 
     // GPU calls
     cudaStream_t stream;
@@ -58,7 +60,7 @@ int main(int argc, char** argv)
     // print the results
     bench::PrintMatrixResult("Dot", variant,
                              std::to_string(size) + "x" + std::to_string(size),
-                             param, check, timer);
+                             param, check, reference_timer, timer);
 
     cudaStreamDestroy(stream);
     return check.pass ? 0 : 1;

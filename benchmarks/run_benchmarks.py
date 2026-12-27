@@ -9,6 +9,7 @@ import datetime as _dt
 import io
 import math
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -23,13 +24,14 @@ BASE_FIELDS = [
     "cpu_ms",
     "gpu_ms",
     "speedup",
-    "status",
+    "snr_db",
     "max_error",
+    "status",
 ]
 META_FIELDS = ["gpu_name", "date", "git_commit"]
 KEY_FIELDS = ["operation", "variant", "size", "param"]
-NUMERIC_FIELDS = {"cpu_ms", "gpu_ms", "speedup"}
-CSV_HEADER_PREFIX = ",".join(BASE_FIELDS)
+NUMERIC_FIELDS = {"cpu_ms", "gpu_ms", "speedup", "snr_db", "max_error"}
+RESULT_HEADER_RE = re.compile(r"^===\s+(.+?)\s+\[(.+?)\]\s+===$")
 
 
 def repo_root() -> Path:
@@ -272,37 +274,67 @@ def get_git_commit(root: Path) -> str:
     return result.stdout.strip()
 
 
-def parse_csv_output(stdout: str) -> list[dict[str, str]]:
-    lines = stdout.splitlines()
-    start_index = None
-    for index, line in enumerate(lines):
-        if line.lstrip("\ufeff").startswith(CSV_HEADER_PREFIX):
-            start_index = index
-            break
-    if start_index is None:
-        raise ValueError("benchmark stdout did not contain the expected CSV header")
+def _strip_unit(value: str, unit: str) -> str:
+    value = value.strip()
+    if value.endswith(unit):
+        return value[: -len(unit)].strip()
+    return value
 
-    csv_text = "\n".join(lines[start_index:])
-    reader = csv.DictReader(io.StringIO(csv_text))
-    if reader.fieldnames is None:
-        raise ValueError("CSV header is missing")
-    missing = [field for field in BASE_FIELDS if field not in reader.fieldnames]
-    if missing:
-        raise ValueError(f"CSV header is missing columns: {', '.join(missing)}")
 
+def _result_fields(fields: dict[str, str]) -> dict[str, str]:
+    param = fields.get("param", "")
+    if param == "-":
+        param = ""
+    return {
+        "operation": fields.get("operation", ""),
+        "variant": fields.get("variant", ""),
+        "size": fields.get("size", ""),
+        "param": param,
+        "cpu_ms": _strip_unit(fields.get("cpu time", ""), "ms"),
+        "gpu_ms": _strip_unit(fields.get("gpu time", ""), "ms"),
+        "speedup": _strip_unit(fields.get("speedup", ""), "x"),
+        "snr_db": _strip_unit(fields.get("snr", ""), "dB"),
+        "max_error": fields.get("max error", ""),
+        "status": fields.get("status", ""),
+    }
+
+
+def parse_benchmark_output(stdout: str) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
-    for row in reader:
-        if row is None or not any((value or "") for value in row.values()):
+    current: dict[str, str] | None = None
+
+    for raw_line in stdout.splitlines():
+        line = raw_line.strip()
+        if not line:
             continue
-        if row.get("operation") is None:
+
+        header = RESULT_HEADER_RE.match(line)
+        if header:
+            if current is not None:
+                rows.append(_result_fields(current))
+            current = {
+                "operation": header.group(1).strip(),
+                "variant": header.group(2).strip(),
+            }
             continue
-        normalized = {field: (row.get(field) or "") for field in BASE_FIELDS}
-        rows.append(normalized)
+
+        if current is None:
+            continue
+
+        key, separator, value = line.partition(":")
+        if not separator:
+            continue
+        current[key.strip().lower()] = value.strip()
+
+    if current is not None:
+        rows.append(_result_fields(current))
+    if not rows:
+        raise ValueError("benchmark stdout did not contain any result blocks")
     return rows
 
 
 def build_benchmark_command(executable: Path, args: argparse.Namespace) -> list[str]:
-    return [str(executable), "--csv", *args.bench_arg]
+    return [str(executable), *args.bench_arg]
 
 
 def write_results(output: Path, rows: list[dict[str, str]], metadata: dict[str, str]) -> None:
@@ -332,7 +364,7 @@ def _parse_metric(value: str) -> float | None:
 def _values_match(field: str, value_a: str, value_b: str, rtol: float, atol: float) -> bool:
     if value_a == value_b:
         return True
-    if field in NUMERIC_FIELDS or field == "max_error":
+    if field in NUMERIC_FIELDS:
         number_a = _parse_metric(value_a)
         number_b = _parse_metric(value_b)
         if number_a is not None and number_b is not None:
@@ -505,7 +537,7 @@ def main(argv: list[str] | None = None) -> int:
         rows: list[dict[str, str]] = []
         parse_error = None
         try:
-            rows = parse_csv_output(completed.stdout)
+            rows = parse_benchmark_output(completed.stdout)
         except ValueError as exc:
             parse_error = exc
 
@@ -518,11 +550,11 @@ def main(argv: list[str] | None = None) -> int:
             failures.append(message)
 
         if parse_error is not None:
-            message = f"{exe.name}: could not parse CSV output ({parse_error})"
+            message = f"{exe.name}: could not parse benchmark output ({parse_error})"
             print(message, file=sys.stderr)
             failures.append(message)
         elif failed_row_count:
-            message = f"{exe.name}: {failed_row_count} CSV row(s) reported FAIL"
+            message = f"{exe.name}: {failed_row_count} result row(s) reported FAIL"
             print(message, file=sys.stderr)
             failures.append(message)
 

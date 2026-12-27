@@ -13,6 +13,7 @@ int main(int argc, char** argv)
     (void)argc;
     (void)argv;
 
+    qlm::Timer<qlm::usec> reference_timer{};
     qlm::Timer<qlm::usec> timer{};
 
     const auto output_length = [](int input_length, int kernel_length,
@@ -35,10 +36,8 @@ int main(int argc, char** argv)
     const int result_length = output_length(input_length, kernel_length, mode);
 
     // prepare input Data
-    const std::vector<float> input =
-        bench::MakeRandom(static_cast<std::size_t>(input_length), 0.0f, 1.0f);
-    const std::vector<float> kernel =
-        bench::MakeRandom(static_cast<std::size_t>(kernel_length), 0.0f, 1.0f);
+    const std::vector<float> input = bench::MakeRandom(static_cast<std::size_t>(input_length), 0.0f, 1.0f);
+    const std::vector<float> kernel = bench::MakeRandom(static_cast<std::size_t>(kernel_length), 0.0f, 1.0f);
 
     CpuVector input_cpu;
     input_cpu.FromCPU(input.data(), input_length);
@@ -53,7 +52,9 @@ int main(int argc, char** argv)
     GpuVector output_gpu(result_length);
 
     // Reference call
+    reference_timer.Start();
     test::Conv<qlm::MemType::CPU>(input_cpu, kernel_cpu, output_cpu, mode);
+    reference_timer.End();
 
     // GPU calls
     cudaStream_t stream;
@@ -72,7 +73,7 @@ int main(int argc, char** argv)
     const bench::CheckResult check = bench::VerifySNR(output_cpu, output_gpu, 100.0);
 
     // print the results
-    bench::PrintVectorResult("Conv", variant, input_length, param, check, timer);
+    bench::PrintVectorResult("Conv", variant, input_length, param, check, reference_timer, timer);
 
     cudaStreamDestroy(stream);
     return check.pass ? 0 : 1;

@@ -14,6 +14,7 @@ int main(int argc, char** argv)
     (void)argc;
     (void)argv;
 
+    qlm::Timer<qlm::usec> reference_timer{};
     qlm::Timer<qlm::usec> timer{};
 
     const auto output_shape = [](int rows, int cols, int kernel_rows,
@@ -57,7 +58,9 @@ int main(int argc, char** argv)
     kernel_gpu.FromCPU(kernel.data(), kernel_rows, kernel_cols);
 
     // Reference call
+    reference_timer.Start();
     test::Conv(src_cpu, kernel_cpu, output_cpu, mode);
+    reference_timer.End();
 
     // GPU calls
     cudaStream_t stream;
@@ -78,7 +81,7 @@ int main(int argc, char** argv)
     // print the results
     bench::PrintMatrixResult("Conv", variant,
                              std::to_string(rows) + "x" + std::to_string(cols),
-                             param, check, timer);
+                             param, check, reference_timer, timer);
 
     cudaStreamDestroy(stream);
     return check.pass ? 0 : 1;
