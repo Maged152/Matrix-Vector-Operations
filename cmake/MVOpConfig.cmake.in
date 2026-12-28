@@ -4,5 +4,6 @@
 
 include(CMakeFindDependencyMacro)
 find_dependency(ThreadPool)
+find_dependency(CUDAToolkit)
 
 include ("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@Targets.cmake")
