@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run tests only when pushing to main
+while read local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/main" ]; then
+        cmake --preset cuda_release &&
+        cmake --build build/cuda_release --config Release --parallel 4 &&
+        ctest --test-dir build/cuda_release -C Release --output-on-failure ||
+        exit 1
+    fi
+done
