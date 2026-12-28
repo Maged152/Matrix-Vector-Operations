@@ -7,28 +7,101 @@ All computations are performed on the GPU, leveraging CUDA for maximum performan
 
 ## Features
 
-- **Vector and Matrix Operations:** Efficient GPU implementations for addition, multiplication, dot product, norms, and more.
+- **Vector and Matrix Operations:** Efficient GPU implementations for addition, multiplication, convolution, activation functions, matrix multiplication, and more.
 - **CUDA-Only:** All operations require a CUDA-capable GPU and NVIDIA CUDA Toolkit.
-- **CMake Presets:** Easy configuration for CUDA builds.
+- **Memory Models:** `CPU`, `GPU`, `UM` (unified/managed), and `PINNED` storage for `Vector`, `Array`, and `Matrix`.
+- **CMake Presets:** Easy configuration for CUDA release/debug builds.
+- **Tests & Benchmarks:** GoogleTest unit tests with a CPU reference implementation and CPU-vs-GPU benchmarks.
 - **Installable:** Standard CMake install targets for easy integration.
+
+---
+
+## Documentation
+
+Full documentation lives in the [`docs/`](docs/README.md) folder:
+
+```text
+docs/
+├── README.md                  Documentation map
+├── build-and-run.md           Configure, build, test, benchmark, install
+├── tests/
+│   ├── README.md              Test overview
+│   ├── unit-tests.md          GoogleTest suites, filters, coverage
+│   └── reference.md           CPU reference implementation
+├── benchmarks/
+│   ├── README.md              Harness, metrics, and output format
+│   ├── vector.md              Vector benchmark cases
+│   └── matrix.md              Matrix benchmark cases
+└── library/
+    ├── README.md              API overview, headers, quick start
+    ├── types-and-memory.md    Memory types, streams, errors, helpers
+    ├── vector/
+    │   ├── README.md          Vector and Array classes
+    │   ├── generic.md         Add/Sub/Mul/Div, Sum, Mean
+    │   ├── dsp.md             Vector Conv
+    │   └── ai.md              Activation functions
+    └── matrix/
+        ├── README.md          Matrix class
+        ├── generic.md         Matrix Dot
+        └── image.md           Matrix Conv
+```
+
+Quick links: [Build & Run](docs/build-and-run.md) · [Library API](docs/library/README.md) · [Vector API](docs/library/vector/README.md) · [Matrix API](docs/library/matrix/README.md) · [Tests](docs/tests/README.md) · [Benchmarks](docs/benchmarks/README.md)
+
+---
+
+## Quick Start
+
+```cpp
+#include <cuda_runtime.h>
+#include "matrix_vector_op.hpp"
+
+int main()
+{
+    const int n = 1 << 20;
+    qlm::Vector<qlm::MemType::GPU> a(n), b(n), c(n);
+    a.RandomInit(-1.0f, 1.0f);
+    b.RandomInit(0.0f, 1.0f);
+
+    cudaStream_t stream;
+    cudaStreamCreate(&stream);
+
+    qlm::Add(a, b, c, stream);
+    cudaStreamSynchronize(stream);
+
+    cudaStreamDestroy(stream);
+    return 0;
+}
+```
 
 ---
 
 ## Build & Targets
 
-### Configure 
+### Configure
+
     $ cmake -S <source_dir> -B <build_dir>
 
-You can use `presets`
+You can use `presets`:
 
     $ cmake -S <source_dir> --preset <preset_name>
 
-To know the existing presets
+To list the existing presets:
 
-    $ cmake -S <source_dir> --list-presets
+    $ cmake --list-presets
 
 ### Build
+
     $ cmake --build <build_dir>
+
+Preset build directories are `build/cuda_release` and `build/cuda_debug`:
+
+    $ cmake --preset cuda_release
+    $ cmake --build --preset cuda_release
+
+See [docs/build-and-run.md](docs/build-and-run.md) for targets, options (`MVOp_BUILD_TESTING`, `MVOp_BUILD_EXAMPLES`, `MVOp_BUILD_BENCHMARKS`), examples, and install commands.
+
+---
 
 ## Run Tests
 
@@ -42,7 +115,7 @@ Using `ctest` directly works regardless of the generator:
 
 Where `<config>` is `Release` or `Debug` (with Visual Studio multi-config generators). Example using the preset build directory:
 
-    $ ctest --test-dir <build_dir> -C Release
+    $ ctest --test-dir build/cuda_release -C Release
 
 ### For single-config generators (Makefiles, Ninja)
 
@@ -54,23 +127,41 @@ If you configured with a single-config generator, the `test` build target is ava
 
     $ ctest --test-dir <build_dir> -C Release -N
 
-### Run all tests in one executable (e.g. all Test_Vector_Add tests)
+### Run all tests for one operation (e.g. VectorAdd)
 
-    $ ctest --test-dir <build_dir> -C Release -R Test_Vector_Add
+    $ ctest --test-dir <build_dir> -C Release -R VectorAdd
 
-### Run a specific test case (regex match on test name)
+### Run a specific test case family (regex match on test name)
 
-For a single registered test case (e.g. `Test_Vector_Add.AddFloats`), use the `-R` regex filter:
+    $ ctest --test-dir <build_dir> -C Release -R "VectorAdd/Test_VectorAdd"
 
-    $ ctest --test-dir <build_dir> -C Release -R "Test_Vector_Add.AddFloats"
-
-> Note: `gtest_discover_tests()` makes each individual `TEST()`/`TEST_F()` case a separate CTest entry (named `ExeName.TestCaseName`), so `-R` matches against those when using `ctest`.
+> Note: `gtest_discover_tests()` makes each discovered GoogleTest case/parameterized instantiation a separate CTest entry. Use `ctest -N` to see the exact names in your build, then filter with `-R`.
 
 ### Run tests with verbose output
 
     $ ctest --test-dir <build_dir> -C Release -V
 
+See [docs/tests/README.md](docs/tests/README.md) for test coverage and how to add tests.
+
+---
+
+## Run Benchmarks
+
+Build all benchmark executables:
+
+    $ cmake --build build/cuda_release --target benchmarks
+
+Run an executable directly (benchmarks are not CTest tests):
+
+    $ .\build\cuda_release\benchmarks\vector\add\bench_vector_add.exe
+    $ .\build\cuda_release\benchmarks\matrix\dot\bench_matrix_dot.exe
+
+See [docs/benchmarks/README.md](docs/benchmarks/README.md) for all targets, case parameters, and output format.
+
+---
+
 ## Install
+
     $ cmake --install <build_dir> --prefix <install_dir>
 
 ---
@@ -79,7 +170,7 @@ For a single registered test case (e.g. `Test_Vector_Add.AddFloats`), use the `-
 
 - NVIDIA CUDA-capable GPU
 - CUDA Toolkit (tested with CUDA 11+)
-- CMake 3.18 or newer
+- CMake 3.18 or newer (3.22+ needed for the default build with tests)
 - C++20 compiler (MSVC, GCC, or Clang with CUDA support)
 
 ---
