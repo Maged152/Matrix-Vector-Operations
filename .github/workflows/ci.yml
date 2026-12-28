@@ -67,11 +67,12 @@ jobs:
             -DCMAKE_PREFIX_PATH="$PWD/install"
           cmake --build consumer/build --parallel 4
 
-  # Manual only: a self-hosted runner executes repository code. In repository
-  # settings, require approval for workflows from fork pull requests.
+  # Runs on pushes to main and manual triggers. Pull requests are excluded so
+  # fork PRs cannot execute code on the self-hosted GPU machine. In repository
+  # settings, also require approval for workflows from fork pull requests.
   gpu-tests:
     name: Unit tests (self-hosted GPU)
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, gpu]
     timeout-minutes: 60
     steps:
@@ -85,7 +86,7 @@ jobs:
             -DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE=PRE_TEST
 
       - name: Build
-        run: cmake --build build/cuda_release --parallel 4
+        run: cmake --build build/cuda_release --config Release --parallel 4
 
       - name: Run CTest
         run: ctest --test-dir build/cuda_release -C Release --output-on-failure
