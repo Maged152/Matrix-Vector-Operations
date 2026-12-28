@@ -1,6 +1,6 @@
 # Matrix Convolution
 
-`Conv` applies a 2D kernel to a matrix. **The matrix kernel is applied as-is (not flipped)**, unlike [vector Convolution](vector-conv.md): each output applies `sum input[r + kr, c + kc] * kernel[kr, kc]` over kernel indices, with mode-dependent alignment and zero padding.
+`Conv` applies a 2D kernel to a matrix. **The matrix kernel is applied as-is (not flipped)**, unlike [vector Convolution](vector-conv.md): each output applies `sum input[r + i, c + j] * kernel[i, j]` over kernel indices `i` and `j`, with mode-dependent alignment and zero padding.
 
 Implementation: [Matrix_Conv.cu](../../lib/source/matrix/Matrix_Conv.cu)
 
@@ -65,7 +65,6 @@ int main()
 
 ## Notes
 
-- The kernel is **not flipped**, opposite to [vector Conv](vector-conv.md).
 - The kernel must be contiguous (no row padding) and is used as `kr * kc` floats.
 - Kernel size must be at most 4096 floats total (16 KiB) or `Conv` throws `std::runtime_error`.
 - Allocate `output` with the exact shape from the table; shape is not validated.

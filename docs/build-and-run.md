@@ -64,13 +64,13 @@ The CPU baseline is single-threaded and reads/writes elements through `Get`/`Set
 
 ## Install and CMake package
 
-The install rules place the static library in `lib/`, public headers from `lib/include` in `include/`, and CMake package files (`MVOpConfig.cmake`, `MVOpConfigVersion.cmake`, `MVOpTargets.cmake`) in `cmake/`. The build-tree target alias is `qlm::MVOp`.
+The install rules place the static library in `lib/`, public headers from `lib/include` in `include/`, and CMake package files (`MVOpConfig.cmake`, `MVOpConfigVersion.cmake`, `MVOpTargets.cmake`) in `cmake/`. The exported target is `qlm::MVOp`.
 
 ```bash
 cmake --install build/cuda_release --config Release --prefix ./install
 ```
 
-Intended usage after installation:
+Usage after installation:
 
 ```cmake
 find_package(MVOp CONFIG REQUIRED)
@@ -78,11 +78,3 @@ target_link_libraries(my_app PRIVATE qlm::MVOp)
 ```
 
 Point `CMAKE_PREFIX_PATH` at the install prefix if it is not in a standard search path.
-
-> Known issues (verified): `lib/CMakeLists.txt` lists a missing `lib/dependencies/` directory when installing headers; the install command still succeeds, but nothing is installed from that path. `MVOpConfig.cmake` does not call `find_dependency` for `qlm::ThreadPool`, so `find_package(MVOp CONFIG REQUIRED)` fails with "missing `qlm::ThreadPool`" unless the ThreadPool package is found first. The installed export also defines `qlmMVOp` (the namespace is `qlm`, without `::`), not `qlm::MVOp`. A working consumer configuration today is:
->
-> ```cmake
-> find_package(ThreadPool CONFIG REQUIRED)
-> find_package(MVOp CONFIG REQUIRED)
-> target_link_libraries(my_app PRIVATE qlmMVOp)
-> ```

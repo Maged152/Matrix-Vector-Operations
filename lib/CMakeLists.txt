@@ -46,12 +46,12 @@ install(TARGETS ${PROJECT_NAME}
 )
 
 install(EXPORT "${TARGETS_EXPORT_NAME}"
-    NAMESPACE "${namespace}"
+    NAMESPACE "${namespace}::"
     DESTINATION "${INSTALL_CFG_DIR}"
 )
 
 install(
-    DIRECTORY include/ dependencies/
+    DIRECTORY include/
     DESTINATION ${INSTALL_INC_DIR}
     FILES_MATCHING PATTERN "*.hpp"
 )

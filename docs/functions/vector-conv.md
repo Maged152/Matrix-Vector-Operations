@@ -1,6 +1,12 @@
 # Vector Convolution
 
-`Conv` computes a 1D discrete convolution of `input` and `kernel`. The kernel is flipped (true convolution): for output index `i`, the kernel is multiplied in reverse order, `sum_j input[i - j] * kernel[j]`, with zero padding outside the input where needed.
+`Conv` computes a 1D discrete convolution of `input` and `kernel`. The kernel is flipped (true convolution): for output index `i`, the result is `sum_j input[i + s - j] * kernel[j]`, with zero padding outside the input where needed and `s` depending on `mode`:
+
+| Mode | `s` |
+| --- | --- |
+| `FULL` | `0` |
+| `SAME` | `(m - 1) / 2`, rounded down |
+| `VALID` | `m - 1` |
 
 Implementation: [Vector_Conv.cu](../../lib/source/vector/Vector_Conv.cu)
 
@@ -40,6 +46,7 @@ Namespace: `qlm`.
 ## Example
 
 ```cpp
+#include <cstdio>
 #include <cuda_runtime.h>
 #include "matrix_vector_op.hpp"
 
@@ -54,13 +61,16 @@ int main()
 
     qlm::Conv(input, kernel, output, qlm::ConvMode::FULL);
     cudaDeviceSynchronize();
+
+    float out[6];
+    output.ToCPU(out, 6);
+    for (float v : out) std::printf("%g ", v); // 1 2 2 2 -3 -4
     return 0;
 }
 ```
 
 ## Notes
 
-- The kernel is **flipped**. [Matrix Conv](matrix-conv.md) does **not** flip its kernel.
 - Allocate `output` with the exact length from the table; output size is not checked.
 - `kernel.Length()` must not exceed `input.Length()` (throws `std::runtime_error`).
 - Kernel size must be at most 4096 floats (16 KiB) or `Conv` throws `std::runtime_error`.

@@ -6,7 +6,7 @@ MVOp is a C++20 CUDA library for `float` vector and matrix operations. Kernels r
 
 - NVIDIA GPU with compute capability 8.6 or newer (built for `sm_86`)
 - CUDA Toolkit 12.0 or newer
-- CMake 3.22 or newer (3.18 minimum for the library; presets require 3.21; tests require 3.22)
+- CMake 3.22 or newer
 - C++20 compiler (MSVC, GCC, or Clang with CUDA support)
 
 ## Quick Start
@@ -44,12 +44,7 @@ cmake --build build/cuda_release --config Release
 ctest --test-dir build/cuda_release -C Release --output-on-failure
 ```
 
-See [docs/build-and-run.md](docs/build-and-run.md) for options, benchmarks, installation, and current install caveats. After installing, the intended CMake usage is:
-
-```cmake
-find_package(MVOp CONFIG REQUIRED)
-target_link_libraries(my_app PRIVATE qlm::MVOp)
-```
+See [docs/build-and-run.md](docs/build-and-run.md) for options, benchmarks, installation, and CMake usage.
 
 ## Documentation
 
