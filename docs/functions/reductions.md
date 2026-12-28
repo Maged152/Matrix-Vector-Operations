@@ -1,0 +1,66 @@
+# Vector Reductions
+
+`Sum` adds all elements of a vector; `Mean` computes their arithmetic mean.
+
+Implementation: [Vector_Sum.cu](../../lib/source/vector/Vector_Sum.cu), [Vector_Mean.cu](../../lib/source/vector/Vector_Mean.cu)
+
+Supported memory: `MemType::GPU` and `MemType::UM` only ([details](../types-and-memory.md)).
+
+## API
+
+```cpp
+#include "matrix_vector_op.hpp"
+
+template<MemType mem_type>
+void Sum(const Vector<mem_type>& src, Array<1, mem_type>& result,
+         cudaStream_t stream = 0);
+
+template<MemType mem_type>
+void Mean(const Vector<mem_type>& src, Array<1, mem_type>& dst,
+          cudaStream_t stream = 0);
+```
+
+Both functions are in namespace `qlm` and return `void`.
+
+## Parameters
+
+| Name | Description |
+| --- | --- |
+| `src` | Input vector. |
+| `result` | One-element `Array<1, mem_type>` for `Sum`; the total is added to `result[0]`. |
+| `dst` | One-element `Array<1, mem_type>` for `Mean`; the function zeroes it before summing. |
+| `stream` | CUDA stream for the kernel launches; default `0`. |
+
+## Example
+
+```cpp
+#include <cuda_runtime.h>
+#include <cstdio>
+#include <vector>
+#include "matrix_vector_op.hpp"
+
+int main()
+{
+    const std::vector<float> values{1, 2, 3, 4};
+    qlm::Vector<qlm::MemType::GPU> src;
+    src.FromCPU(values.data(), 4);
+
+    qlm::Array<1, qlm::MemType::GPU> sum;
+    qlm::Array<1, qlm::MemType::GPU> mean;
+
+    qlm::SetMemory(sum.Data(), 1, 0.0f, qlm::MemType::GPU);
+    qlm::Sum(src, sum);
+    qlm::Mean(src, mean);
+    cudaDeviceSynchronize();
+
+    std::printf("sum=%g mean=%g\n", sum.Get(0), mean.Get(0));
+    return 0;
+}
+```
+
+## Notes
+
+- `Sum` **accumulates** into `result[0]`. Zero `result` before every call (the example uses `SetMemory`).
+- `Mean` zeroes `dst` itself, sums `src`, and divides by `src.Length()`; the input must not be empty.
+- Results can differ slightly from a CPU loop because floating-point addition order differs.
+- Calls are asynchronous on `stream`; synchronize before reading results. See [Types and Memory](../types-and-memory.md#streams-and-warnings) for stream and `SetMemory` warnings.
