@@ -30,9 +30,9 @@ int main(int argc, char** argv)
     std::copy(a.begin(), a.end(), a_cpu.data);
     std::copy(b.begin(), b.end(), b_cpu.data);
 
-    qlm::Matrix a_gpu(size, size);
-    qlm::Matrix b_gpu(size, size);
-    qlm::Matrix output_gpu(size, size);
+    qlm::Matrix<qlm::MemType::GPU> a_gpu(size, size);
+    qlm::Matrix<qlm::MemType::GPU> b_gpu(size, size);
+    qlm::Matrix<qlm::MemType::GPU> output_gpu(size, size);
     a_gpu.FromCPU(a.data(), size, size);
     b_gpu.FromCPU(b.data(), size, size);
 
@@ -46,11 +46,11 @@ int main(int argc, char** argv)
     cudaStreamCreate(&stream);
 
     // warm-up
-    qlm::Dot(a_gpu, b_gpu, output_gpu);
+    qlm::Dot(a_gpu, b_gpu, output_gpu, stream);
     cudaStreamSynchronize(stream);
 
     timer.Start();
-    qlm::Dot(a_gpu, b_gpu, output_gpu);
+    qlm::Dot(a_gpu, b_gpu, output_gpu, stream);
     cudaStreamSynchronize(stream);
     timer.End();
 

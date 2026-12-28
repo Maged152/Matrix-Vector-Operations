@@ -46,9 +46,9 @@ TEST_P(MatrixConv, Test_MatrixConv)
     test::Matrix dst_cpu{ dst_rows, dst_cols };
 
     // GPU matrices
-    qlm::Matrix src_gpu{ src_rows, src_cols };
-    qlm::Matrix kernel_gpu{ ker_rows, ker_cols };
-    qlm::Matrix dst_gpu{ dst_rows, dst_cols };
+    qlm::Matrix<qlm::MemType::UM> src_gpu{ src_rows, src_cols };
+    qlm::Matrix<qlm::MemType::UM> kernel_gpu{ ker_rows, ker_cols };
+    qlm::Matrix<qlm::MemType::UM> dst_gpu{ dst_rows, dst_cols };
 
     // initialize
     src_cpu.RandomInit(min_val, max_val);
@@ -57,6 +57,9 @@ TEST_P(MatrixConv, Test_MatrixConv)
     // copy to gpu
     src_gpu.FromCPU(src_cpu.data, src_rows, src_cols);
     kernel_gpu.FromCPU(kernel_cpu.data, ker_rows, ker_cols);
+
+    cudaStream_t stream;
+    cudaStreamCreate(&stream);
 
     qlm::Timer<qlm::usec> timer_cpu;
     qlm::Timer<qlm::usec> timer_gpu;
@@ -68,13 +71,16 @@ TEST_P(MatrixConv, Test_MatrixConv)
 
     // run gpu
     timer_gpu.Start();
-    qlm::Conv(src_gpu, kernel_gpu, dst_gpu, mode);
+    qlm::Conv(src_gpu, kernel_gpu, dst_gpu, mode, stream);
+    cudaStreamSynchronize(stream);
     timer_gpu.End();
 
     test::PrintTime(timer_cpu, timer_gpu);
 
     bool res = test::TestCompare_SNR(dst_cpu, dst_gpu, snr_threshold_db);
     EXPECT_EQ(res, true);
+
+    cudaStreamDestroy(stream);
 }
 
 INSTANTIATE_TEST_CASE_P(

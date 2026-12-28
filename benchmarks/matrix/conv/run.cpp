@@ -51,9 +51,9 @@ int main(int argc, char** argv)
     std::copy(src.begin(), src.end(), src_cpu.data);
     std::copy(kernel.begin(), kernel.end(), kernel_cpu.data);
 
-    qlm::Matrix src_gpu(rows, cols);
-    qlm::Matrix kernel_gpu(kernel_rows, kernel_cols);
-    qlm::Matrix output_gpu(dst_rows, dst_cols);
+    qlm::Matrix<qlm::MemType::GPU> src_gpu(rows, cols);
+    qlm::Matrix<qlm::MemType::GPU> kernel_gpu(kernel_rows, kernel_cols);
+    qlm::Matrix<qlm::MemType::GPU> output_gpu(dst_rows, dst_cols);
     src_gpu.FromCPU(src.data(), rows, cols);
     kernel_gpu.FromCPU(kernel.data(), kernel_rows, kernel_cols);
 
@@ -67,11 +67,11 @@ int main(int argc, char** argv)
     cudaStreamCreate(&stream);
 
     // warm-up
-    qlm::Conv(src_gpu, kernel_gpu, output_gpu, mode);
+    qlm::Conv(src_gpu, kernel_gpu, output_gpu, mode, stream);
     cudaStreamSynchronize(stream);
 
     timer.Start();
-    qlm::Conv(src_gpu, kernel_gpu, output_gpu, mode);
+    qlm::Conv(src_gpu, kernel_gpu, output_gpu, mode, stream);
     cudaStreamSynchronize(stream);
     timer.End();
 

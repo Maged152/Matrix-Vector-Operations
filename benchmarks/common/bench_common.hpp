@@ -149,14 +149,19 @@ namespace bench
         return ComputeSNR(reference.Data(), downloaded.data(), count, threshold_db);
     }
 
-    template <typename MatrixRef>
-    inline CheckResult VerifySNR(const MatrixRef& reference, const qlm::Matrix& gpu_actual,
+    template <typename MatrixRef, qlm::MemType mem_type>
+    inline CheckResult VerifySNR(const MatrixRef& reference, const qlm::Matrix<mem_type>& gpu_actual,
                                  double threshold_db = 100.0)
     {
-        const std::size_t count =
-            static_cast<std::size_t>(reference.rows) * static_cast<std::size_t>(reference.columns);
+        const std::size_t rows = static_cast<std::size_t>(gpu_actual.Rows());
+        const std::size_t cols = static_cast<std::size_t>(gpu_actual.Columns());
+        const std::size_t count = rows * cols;
         std::vector<float> downloaded(count, 0.0f);
-        CopyD2H(downloaded.data(), gpu_actual.data, count);
+        for (std::size_t r = 0; r < rows; ++r)
+        {
+            CopyD2H(downloaded.data() + r * cols,
+                    gpu_actual.Data() + r * static_cast<std::size_t>(gpu_actual.Stride()), cols);
+        }
         return ComputeSNR(reference.data, downloaded.data(), count, threshold_db);
     }
 

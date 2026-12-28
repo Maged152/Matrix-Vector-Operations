@@ -81,16 +81,17 @@ namespace test
 	}
 
 	// compare
-	inline bool TestCompare(const test::Matrix& mat1, const qlm::Matrix& mat2, const float threshold)
+	template<qlm::MemType mem_type>
+	inline bool TestCompare(const test::Matrix& mat1, const qlm::Matrix<mem_type>& mat2, const float threshold)
 	{
-		test::Matrix mat_gpu{ mat2.Rows(), mat2.Columns() };
-		mat2.ToCPU(mat_gpu.data, mat_gpu.Rows(), mat_gpu.Columns());
+		test::Matrix mat_cpu{ mat2.Rows(), mat2.Columns() };
+		mat2.ToCPU(mat_cpu.data, mat_cpu.Rows(), mat_cpu.Columns());
 
 		for (int r = 0; r < mat1.Rows(); r++)
 		{
 			for (int c = 0; c < mat1.Columns(); c++)
 			{
-				if (std::abs(mat1.Get(r, c) - mat_gpu.Get(r, c)) > threshold)
+				if (std::abs(mat1.Get(r, c) - mat_cpu.Get(r, c)) > threshold)
 				{
 					return false;
 				}
@@ -171,7 +172,8 @@ namespace test
 	}
 
 	// SNR compare for matrices
-	inline bool TestCompare_SNR(const test::Matrix& ref, const qlm::Matrix& test, float snr_threshold_db)
+	template<qlm::MemType mem_type>
+	inline bool TestCompare_SNR(const test::Matrix& ref, const qlm::Matrix<mem_type>& test, float snr_threshold_db)
 	{
 		test::Matrix test_cpu{ test.Rows(), test.Columns() };
 		test.ToCPU(test_cpu.data, test_cpu.Rows(), test_cpu.Columns());

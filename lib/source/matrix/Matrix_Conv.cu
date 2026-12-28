@@ -91,25 +91,26 @@ namespace qlm
         dst[r * dst_stride + c] = sum;
     }
 
-    void qlm::Conv(const Matrix& src, const Matrix& kernel, Matrix& dst, const qlm::ConvMode mode)
+    template<MemType mem_type>
+    void Conv(const Matrix<mem_type>& src, const Matrix<mem_type>& kernel, Matrix<mem_type>& dst, const qlm::ConvMode mode, cudaStream_t stream)
     {
-        const int src_rows = src.rows;
-        const int src_cols = src.columns;
-        const int src_stride = src.stride;
+        const int src_rows = src.Rows();
+        const int src_cols = src.Columns();
+        const int src_stride = src.Stride();
 
-        const int ker_rows = kernel.rows;
-        const int ker_cols = kernel.columns;
+        const int ker_rows = kernel.Rows();
+        const int ker_cols = kernel.Columns();
 
-        const int dst_rows = dst.rows;
-        const int dst_cols = dst.columns;
-        const int dst_stride = dst.stride;
+        const int dst_rows = dst.Rows();
+        const int dst_cols = dst.Columns();
+        const int dst_stride = dst.Stride();
 
         const size_t kernel_size = static_cast<size_t>(ker_rows) * static_cast<size_t>(ker_cols) * sizeof(float);
         if (kernel_size > USED_CONST_MEM_BYTES)
             throw std::runtime_error("Kernel size exceeds constant memory limit.");
 
         // copy kernel to constant memory
-        const cudaError_t err = cudaMemcpyToSymbol(CudaConstMem_ptr, kernel.data, kernel_size, 0, cudaMemcpyDefault);
+        const cudaError_t err = cudaMemcpyToSymbol(CudaConstMem_ptr, kernel.Data(), kernel_size, 0, cudaMemcpyDefault);
         if (err != cudaSuccess)
             throw std::runtime_error(cudaGetErrorString(err));
 
@@ -123,17 +124,18 @@ namespace qlm
 
         if (mode == ConvMode::FULL)
         {
-            MatrixConvFull_Cuda<<<grid, block>>>(src.data, src_rows, src_cols, src_stride, ker_rows, ker_cols, dst.data, dst_rows, dst_cols, dst_stride);
+            MatrixConvFull_Cuda<<<grid, block, 0, stream>>>(src.Data(), src_rows, src_cols, src_stride, ker_rows, ker_cols, dst.Data(), dst_rows, dst_cols, dst_stride);
         }
         else if (mode == ConvMode::SAME)
         {
-            MatrixConvSame_Cuda<<<grid, block>>>(src.data, src_rows, src_cols, src_stride, ker_rows, ker_cols, dst.data, dst_rows, dst_cols, dst_stride);
+            MatrixConvSame_Cuda<<<grid, block, 0, stream>>>(src.Data(), src_rows, src_cols, src_stride, ker_rows, ker_cols, dst.Data(), dst_rows, dst_cols, dst_stride);
         }
         else // VALID
         {
-            MatrixConvValid_Cuda<<<grid, block>>>(src.data, src_rows, src_stride, ker_rows, ker_cols, dst.data, dst_rows, dst_cols, dst_stride);
+            MatrixConvValid_Cuda<<<grid, block, 0, stream>>>(src.Data(), src_rows, src_stride, ker_rows, ker_cols, dst.Data(), dst_rows, dst_cols, dst_stride);
         }
-
-        cudaDeviceSynchronize();
     }
-}
+
+    template void Conv<MemType::GPU>(const Matrix<MemType::GPU>&, const Matrix<MemType::GPU>&, Matrix<MemType::GPU>&, const qlm::ConvMode, cudaStream_t);
+    template void Conv<MemType::UM>(const Matrix<MemType::UM>&, const Matrix<MemType::UM>&, Matrix<MemType::UM>&, const qlm::ConvMode, cudaStream_t);
+} // namespace qlm

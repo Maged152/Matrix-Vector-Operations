@@ -1,19 +1,21 @@
 ---
 name: CUDA Stream Operations
-description: Use when calling, modifying, or reviewing MVOp vector operations that use CUDA streams, unified memory, or asynchronous execution so kernels stay on the caller's stream without hidden synchronization.
+description: Use when calling, modifying, or reviewing MVOp vector or matrix operations that use CUDA streams, unified memory, or asynchronous execution so kernels stay on the caller's stream without hidden synchronization.
 ---
 
 # CUDA Stream Operations
 
 ## Contract
 
-- Every public vector operation accepts `cudaStream_t stream = 0` and launches its kernel on that stream.
-- Do not add unified-memory prefetch or blocking synchronization inside vector dispatchers. These were removed from:
+- Every public vector and matrix operation accepts `cudaStream_t stream = 0` and launches its kernel on that stream.
+- Do not add unified-memory prefetch or blocking synchronization inside vector or matrix dispatchers. These were removed from:
   - `lib/source/vector/vector_processor/VectorProcessor_Elementwise.hpp`
   - `lib/source/vector/vector_processor/VectorProcessor_Activationfunction.hpp`
   - `lib/source/vector/Vector_Sum.cu`
   - `lib/source/vector/Vector_Mean.cu`
   - `lib/source/vector/Vector_Conv.cu`
+  - `lib/source/matrix/Matrix_Dot.cu`
+  - `lib/source/matrix/Matrix_Conv.cu`
 - Callers and tests own the stream lifecycle: create it, pass it to the `qlm::` operation, call `cudaStreamSynchronize(stream)` before reading results or ending GPU timing, then destroy it.
 - `qlm::SetMemory(ptr, length, value, mem_type, stream = 0)`:
   - `CPU`, `PINNED`, and `UM` use host `std::fill`.
@@ -45,7 +47,7 @@ static inline void VectorProcessor_OpName(
 }
 ```
 
-No `PrefetchToGPU()` call and no `cudaDeviceSynchronize()` in the dispatcher.
+No `PrefetchToGPU()` call and no `cudaDeviceSynchronize()` in the dispatcher. Matrix dispatchers (`Matrix_Dot.cu`, `Matrix_Conv.cu`) follow the same pattern.
 
 ### Caller / unit test
 
@@ -76,18 +78,18 @@ timer_gpu.End();
 
 ## Verification
 
-Check that vector sources contain no library-side prefetch or device synchronization:
+Check that vector and matrix sources contain no library-side prefetch or device synchronization:
 
 ```powershell
-Get-ChildItem lib\source\vector -Recurse -Include *.cu,*.hpp | Select-String -Pattern "PrefetchToGPU|cudaDeviceSynchronize"
+Get-ChildItem lib\source\vector, lib\source\matrix -Recurse -Include *.cu,*.hpp | Select-String -Pattern "PrefetchToGPU|cudaDeviceSynchronize"
 ```
 
-Expected: no matches in vector sources. (`PrefetchToGPU()` remains in the `Vector` API, and matrix operations still have their own synchronization.)
+Expected: no matches in vector or matrix sources. (`PrefetchToGPU()` remains in the `Vector` and `Matrix` APIs.)
 
 Check that tests create, synchronize, and destroy streams:
 
 ```powershell
-Get-ChildItem tests\unit_tests\source\vector -File | Select-String -Pattern "cudaStreamCreate|cudaStreamSynchronize|cudaStreamDestroy"
+Get-ChildItem tests\unit_tests\source\vector, tests\unit_tests\source\matrix -Recurse -File | Select-String -Pattern "cudaStreamCreate|cudaStreamSynchronize|cudaStreamDestroy"
 ```
 
 Rebuild `MVOp` and the affected test target with `--config Release`, then run the test.
