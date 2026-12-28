@@ -1,5 +1,7 @@
 # MVOp
 
+[![CI](https://github.com/Maged152/Matrix-Vector-Operations/actions/workflows/ci.yml/badge.svg)](https://github.com/Maged152/Matrix-Vector-Operations/actions/workflows/ci.yml)
+
 MVOp is a C++20 CUDA library for `float` vector and matrix operations. Kernels run on the GPU, and containers can use CPU, GPU, unified (`UM`), or pinned host memory.
 
 ## Requirements

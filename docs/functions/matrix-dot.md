@@ -9,7 +9,7 @@ Supported memory: `MemType::GPU` and `MemType::UM` only ([details](../types-and-
 ## API
 
 ```cpp
-#include "matrix/matrix_generic.hpp" // not included by matrix_vector_op.hpp
+#include "matrix_vector_op.hpp"
 
 template<MemType mem_type>
 void Dot(const Matrix<mem_type>& src0, const Matrix<mem_type>& src1,
@@ -31,7 +31,7 @@ Namespace: `qlm`.
 
 ```cpp
 #include <cuda_runtime.h>
-#include "matrix/matrix_generic.hpp"
+#include "matrix_vector_op.hpp"
 
 int main()
 {
@@ -55,6 +55,5 @@ int main()
 
 - Shapes are `M x K` times `K x N` producing `M x N`. MVOp does not validate that the inner dimensions or `dst` dimensions match; allocate the right shapes.
 - Matrices may use padded strides (`Matrix::Stride()`).
-- Include `matrix/matrix_generic.hpp` explicitly; `matrix_vector_op.hpp` does not include it.
 - Calls are asynchronous on `stream`; synchronize before reading results.
 - In-place aliasing is not tested; use a separate `dst`. See [Types and Memory](../types-and-memory.md#streams-and-warnings).
