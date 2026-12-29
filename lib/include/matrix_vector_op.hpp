@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <thread_pool.hpp>
+#include "device_utils.hpp"
 #include "matrix/matrix.hpp"
 #include "matrix/matrix_generic.hpp"
 #include "matrix/matrix_image.hpp"

@@ -19,4 +19,4 @@
 
 These vector functions are declared in `vector/vector_generic.hpp` but not implemented in `lib/source`; calling them fails to link:
 
-`Cov`, `Corr`, `Dot`, `Angle`, `Mag`, `Unit`, `Var`, `Min`, `Max`, `MinMax`, `Norm`, `ArgMin`, `ArgMax`, `ArgMinMax`, `WeightedSum`.
+`Corr`, `Dot`, `Angle`, `Mag`, `Unit`, `Var`, `Min`, `Max`, `MinMax`, `Norm`, `ArgMin`, `ArgMax`, `ArgMinMax`, `WeightedSum`.

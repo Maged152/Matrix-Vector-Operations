@@ -22,9 +22,6 @@ namespace test
     void Div(const qlm::Vector<mem_type>& src0, const qlm::Vector<mem_type>& src1, qlm::Vector<mem_type>& dst);
     
     template<qlm::MemType mem_type>
-    void Cov(const qlm::Vector<mem_type>& src0, const qlm::Vector<mem_type>& src1, float& dst);
-
-    template<qlm::MemType mem_type>
     void Corr(const qlm::Vector<mem_type>& src0, const qlm::Vector<mem_type>& src1, float& dst);
 
     template<qlm::MemType mem_type>

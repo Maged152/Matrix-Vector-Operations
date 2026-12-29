@@ -1,7 +1,5 @@
 #include "matrix_vector_op.hpp"
 
-#define BLOCK_SIZE 256
-
 namespace qlm
 {
     __global__ void VectorSum_Cuda(const float* in, const int length, float* result)
@@ -9,7 +7,7 @@ namespace qlm
         const int tid = threadIdx.x;
         const int gid = blockIdx.x * blockDim.x * 2 + tid;
 
-        __shared__ float partial_sum[BLOCK_SIZE];
+        __shared__ float partial_sum[qlm::block_size];
 
         // Load elements & do first add of reduction
         const float first_element = (gid < length) ? in[gid] : 0.0f;
@@ -81,10 +79,9 @@ namespace qlm
         const int length = src.Length();
 
         // Launch kernel
-        const int block_size = BLOCK_SIZE;
-        const int num_blocks = (length + (block_size * 2) - 1) / (block_size * 2);
+        const int num_blocks = (length + (qlm::block_size * 2) - 1) / (qlm::block_size * 2);
         
-        VectorSum_Cuda<<<num_blocks, block_size, 0, stream>>>(src.Data(), length, result.Data());
+        VectorSum_Cuda<<<num_blocks, qlm::block_size, 0, stream>>>(src.Data(), length, result.Data());
 	}
 
     template void Sum<MemType::GPU>(const Vector<MemType::GPU>&, Array<1, MemType::GPU>&, cudaStream_t);

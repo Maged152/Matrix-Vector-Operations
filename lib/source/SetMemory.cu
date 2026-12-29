@@ -1,4 +1,5 @@
 #include "memory.hpp"
+#include "device_utils.hpp"
 #include <algorithm>
 
 namespace qlm
@@ -41,9 +42,8 @@ namespace qlm
         // Ignore any pre-existing sticky CUDA error so it is not attributed to this call.
         (void)cudaGetLastError();
 
-        constexpr int block_size = 256;
-        const std::size_t num_blocks = (length + block_size - 1) / block_size;
-        SetMemory_Cuda<<<static_cast<unsigned int>(num_blocks), block_size, 0, stream>>>(ptr, length, value);
+        const std::size_t num_blocks = (length + qlm::block_size - 1) / qlm::block_size;
+        SetMemory_Cuda<<<static_cast<unsigned int>(num_blocks), qlm::block_size, 0, stream>>>(ptr, length, value);
 
         const cudaError_t launch_err = cudaGetLastError();
         if (launch_err != cudaSuccess)

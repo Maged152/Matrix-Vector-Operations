@@ -117,23 +117,22 @@ namespace qlm
 		if (err != cudaSuccess)
 			throw std::runtime_error(cudaGetErrorString(err));
 		
-		const int block_size = 256;
-		const int num_blocks = (output_length + block_size - 1) / block_size;
-		const int shared_mem_size = (block_size + kernel_length) * sizeof(float);
+		const int num_blocks = (output_length + qlm::block_size - 1) / qlm::block_size;
+		const int shared_mem_size = (qlm::block_size + kernel_length) * sizeof(float);
 
-		bool use_shared_mem = output_length % block_size == 0 ; // only use shared memory when all threads in the last block are used
+		bool use_shared_mem = output_length % qlm::block_size == 0 ; // only use shared memory when all threads in the last block are used
 
 		// Launch kernel
 		if (mode == ConvMode::FULL)
-			VectorConvFull_Cuda<<<num_blocks, block_size, 0, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
+			VectorConvFull_Cuda<<<num_blocks, qlm::block_size, 0, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
 		else if (mode == ConvMode::SAME) {
 			if (use_shared_mem)
-				VectorConvSame_CudaSM<<<num_blocks, block_size, shared_mem_size, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
+				VectorConvSame_CudaSM<<<num_blocks, qlm::block_size, shared_mem_size, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
 			else
-				VectorConvSame_Cuda<<<num_blocks, block_size, 0, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
+				VectorConvSame_Cuda<<<num_blocks, qlm::block_size, 0, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
 		}
 		else // mode == ConvMode::VALID
-			VectorConvValid_Cuda<<<num_blocks, block_size, 0, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
+			VectorConvValid_Cuda<<<num_blocks, qlm::block_size, 0, stream>>>(input.Data(), input_length, kernel_length, output.Data(), output_length);
 	}
 
     template void Conv<MemType::GPU>(const Vector<MemType::GPU>&, const Vector<MemType::GPU>&, Vector<MemType::GPU>&, const qlm::ConvMode, cudaStream_t);

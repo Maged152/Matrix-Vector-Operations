@@ -115,11 +115,10 @@ namespace qlm
             throw std::runtime_error(cudaGetErrorString(err));
 
         // launch params
-        const int num_threads_per_block = 16;
-        const int num_blocks_x = (dst_cols + num_threads_per_block - 1) / num_threads_per_block;
-        const int num_blocks_y = (dst_rows + num_threads_per_block - 1) / num_threads_per_block;
+        const int num_blocks_x = (dst_cols + qlm::block_x_size - 1) / qlm::block_x_size;
+        const int num_blocks_y = (dst_rows + qlm::block_y_size - 1) / qlm::block_y_size;
 
-        const dim3 block(num_threads_per_block, num_threads_per_block);
+        const dim3 block(qlm::block_x_size, qlm::block_y_size);
         const dim3 grid(num_blocks_x, num_blocks_y);
 
         if (mode == ConvMode::FULL)
