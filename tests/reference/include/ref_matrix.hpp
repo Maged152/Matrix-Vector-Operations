@@ -1,60 +1,46 @@
 #pragma once
 
 #include <limits>
-#include "ref_vector.hpp"
+#include "matrix/matrix.hpp"
 
 namespace test
 {
-    class Matrix 
-    {
-        public:
-            float* data = nullptr;
-            int columns = 0;
-            int rows = 0;
-
-        public:
-            Matrix();
-            Matrix(const int rows, const int columns);
-            Matrix(const Matrix& other);
-            ~Matrix();
-
-        public:
-            void Set(const int r, const int c, const float value);
-            float Get(const int r, const int c) const;
-            int Columns() const;
-            int Rows() const;
-
-        public:
-            // print matrix
-            void Print() const;
-            // random initialization
-            void RandomInit(const float min_value, const float max_value);
-            void LinearInit();
-
-    };
-
+    using MatrixCPU = qlm::Matrix<qlm::MemType::CPU>;
+    using MatrixUM = qlm::Matrix<qlm::MemType::UM>;
 
     // matrix-matrix operations
-    void Add(const Matrix& src0, const Matrix& src1, Matrix& dst);
-    void Sub(const Matrix& src0, const Matrix& src1, Matrix& dst);
-    void Mul(const Matrix& src0, const Matrix& src1, Matrix& dst);
-    void Div(const Matrix& src0, const Matrix& src1, Matrix& dst);
-    void Dot(const Matrix& src0, const Matrix& src1, Matrix& dst);
-    void Transpose(const Matrix& src, Matrix& dst);
+    template<qlm::MemType mem_type>
+    void Add(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
 
-    // matrix-vector operations
-    // void Add(const Matrix& src0, const Vector& src1, Matrix& dst, const qlm::BroadCast& broad_cast);
-    // void Sub(const Matrix& src0, const Vector& src1, Matrix& dst, const qlm::BroadCast& broad_cast);
-    // void Mul(const Matrix& src0, const Vector& src1, Matrix& dst, const qlm::BroadCast& broad_cast);
-    // void Div(const Matrix& src0, const Vector& src1, Matrix& dst, const qlm::BroadCast& broad_cast);
-    // void Dot(const Matrix& src0, const Vector& src1, Vector& dst);
+    template<qlm::MemType mem_type>
+    void Sub(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void Mul(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void Div(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void Dot(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void Transpose(const qlm::Matrix<mem_type>& src, qlm::Matrix<mem_type>& dst);
 
     // matrix-scalar operations
-    void Add(const Matrix& src0, const float src, Matrix& dst);
-    void Sub(const Matrix& src0, const float src, Matrix& dst);
-    void Mul(const Matrix& src0, const float src, Matrix& dst);
-    void Div(const Matrix& src0, const float src, Matrix& dst);
+    template<qlm::MemType mem_type>
+    void Add(const qlm::Matrix<mem_type>& src0, const float src, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void Sub(const qlm::Matrix<mem_type>& src0, const float src, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void Mul(const qlm::Matrix<mem_type>& src0, const float src, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void Div(const qlm::Matrix<mem_type>& src0, const float src, qlm::Matrix<mem_type>& dst);
 
     // image processing operation
-    void Conv(const Matrix& src, const Matrix& kernel, Matrix& dst, const qlm::ConvMode mode);
+    template<qlm::MemType mem_type>
+    void Conv(const qlm::Matrix<mem_type>& src, const qlm::Matrix<mem_type>& kernel, qlm::Matrix<mem_type>& dst, const qlm::ConvMode mode);
 }

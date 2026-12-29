@@ -100,6 +100,7 @@ namespace qlm
 
         const int ker_rows = kernel.Rows();
         const int ker_cols = kernel.Columns();
+        const int ker_stride = kernel.Stride();
 
         const int dst_rows = dst.Rows();
         const int dst_cols = dst.Columns();
@@ -109,10 +110,19 @@ namespace qlm
         if (kernel_size > USED_CONST_MEM_BYTES)
             throw std::runtime_error("Kernel size exceeds constant memory limit.");
 
-        // copy kernel to constant memory
-        const cudaError_t err = cudaMemcpyToSymbol(CudaConstMem_ptr, kernel.Data(), kernel_size, 0, cudaMemcpyDefault);
-        if (err != cudaSuccess)
-            throw std::runtime_error(cudaGetErrorString(err));
+        // copy kernel to constant memory row by row to respect its stride
+        const size_t row_size = static_cast<size_t>(ker_cols) * sizeof(float);
+        for (int r = 0; r < ker_rows; ++r)
+        {
+            const cudaError_t err = cudaMemcpyToSymbol(
+                CudaConstMem_ptr,
+                kernel.Data() + static_cast<size_t>(r) * static_cast<size_t>(ker_stride),
+                row_size,
+                static_cast<size_t>(r) * row_size,
+                cudaMemcpyDefault);
+            if (err != cudaSuccess)
+                throw std::runtime_error(cudaGetErrorString(err));
+        }
 
         // launch params
         const int num_blocks_x = (dst_cols + qlm::block_x_size - 1) / qlm::block_x_size;

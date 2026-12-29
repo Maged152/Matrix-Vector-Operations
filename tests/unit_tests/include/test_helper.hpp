@@ -81,17 +81,13 @@ namespace test
 	}
 
 	// compare
-	template<qlm::MemType mem_type>
-	inline bool TestCompare(const test::Matrix& mat1, const qlm::Matrix<mem_type>& mat2, const float threshold)
+	inline bool TestCompare(const qlm::Matrix<qlm::MemType::UM>& mat1, const qlm::Matrix<qlm::MemType::UM>& mat2, const float threshold)
 	{
-		test::Matrix mat_cpu{ mat2.Rows(), mat2.Columns() };
-		mat2.ToCPU(mat_cpu.data, mat_cpu.Rows(), mat_cpu.Columns());
-
 		for (int r = 0; r < mat1.Rows(); r++)
 		{
 			for (int c = 0; c < mat1.Columns(); c++)
 			{
-				if (std::abs(mat1.Get(r, c) - mat_cpu.Get(r, c)) > threshold)
+				if (std::abs(mat1.Get(r, c) - mat2.Get(r, c)) > threshold)
 				{
 					return false;
 				}
@@ -172,12 +168,8 @@ namespace test
 	}
 
 	// SNR compare for matrices
-	template<qlm::MemType mem_type>
-	inline bool TestCompare_SNR(const test::Matrix& ref, const qlm::Matrix<mem_type>& test, float snr_threshold_db)
+	inline bool TestCompare_SNR(const qlm::Matrix<qlm::MemType::UM>& ref, const qlm::Matrix<qlm::MemType::UM>& test, float snr_threshold_db)
 	{
-		test::Matrix test_cpu{ test.Rows(), test.Columns() };
-		test.ToCPU(test_cpu.data, test_cpu.Rows(), test_cpu.Columns());
-
 		double signal_energy = 0.0;
 		double noise_energy = 0.0;
 
@@ -185,12 +177,12 @@ namespace test
 		{
 			for (int c = 0; c < ref.Columns(); ++c)
 			{
-				float ref_val = ref.Get(r, c);
-				float test_val = test_cpu.Get(r, c);
+				const float ref_val = ref.Get(r, c);
+				const float test_val = test.Get(r, c);
 
 				signal_energy += static_cast<double>(ref_val) * static_cast<double>(ref_val);
 
-				double noise = static_cast<double>(ref_val) - static_cast<double>(test_val);
+				const double noise = static_cast<double>(ref_val) - static_cast<double>(test_val);
 				noise_energy += noise * noise;
 			}
 		}

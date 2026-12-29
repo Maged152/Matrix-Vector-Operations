@@ -10,14 +10,17 @@ struct MatrixConv : ::testing::TestWithParam<std::tuple<
     int, // ker cols
     float, // min val
     float, // max val
-    qlm::ConvMode
+    qlm::ConvMode,
+    int, // src stride increment
+    int, // ker stride increment
+    int  // dst stride increment
     >>
 {};
 
 TEST_P(MatrixConv, Test_MatrixConv)
 {
     constexpr float snr_threshold_db = 100.0f;
-    auto& [src_rows, src_cols, ker_rows, ker_cols, min_val, max_val, mode] = GetParam();
+    auto& [src_rows, src_cols, ker_rows, ker_cols, min_val, max_val, mode, src_stride_inc, ker_stride_inc, dst_stride_inc] = GetParam();
 
     test::PrintParameter(src_rows, "src_rows");
     test::PrintParameter(src_cols, "src_cols");
@@ -26,6 +29,9 @@ TEST_P(MatrixConv, Test_MatrixConv)
     test::PrintParameter(min_val, "min_val");
     test::PrintParameter(max_val, "max_val");
     test::PrintParameter(mode, "conv_mode");
+    test::PrintParameter(src_stride_inc, "src_stride_inc");
+    test::PrintParameter(ker_stride_inc, "ker_stride_inc");
+    test::PrintParameter(dst_stride_inc, "dst_stride_inc");
 
     int dst_rows = 0;
     int dst_cols = 0;
@@ -40,23 +46,21 @@ TEST_P(MatrixConv, Test_MatrixConv)
         dst_cols = std::max(0, src_cols - ker_cols + 1);
     }
 
-    // CPU matrices
-    test::Matrix src_cpu{ src_rows, src_cols };
-    test::Matrix kernel_cpu{ ker_rows, ker_cols };
-    test::Matrix dst_cpu{ dst_rows, dst_cols };
+    const int src_stride = src_cols + src_stride_inc;
+    const int ker_stride = ker_cols + ker_stride_inc;
+    const int dst_stride = dst_cols + dst_stride_inc;
 
-    // GPU matrices
-    qlm::Matrix<qlm::MemType::UM> src_gpu{ src_rows, src_cols };
-    qlm::Matrix<qlm::MemType::UM> kernel_gpu{ ker_rows, ker_cols };
-    qlm::Matrix<qlm::MemType::UM> dst_gpu{ dst_rows, dst_cols };
+    // input matrices
+    qlm::Matrix<qlm::MemType::UM> src{ src_rows, src_cols, src_stride };
+    qlm::Matrix<qlm::MemType::UM> kernel{ ker_rows, ker_cols, ker_stride };
+
+    // output matrices
+    qlm::Matrix<qlm::MemType::UM> dst_cpu{ dst_rows, dst_cols, dst_stride };
+    qlm::Matrix<qlm::MemType::UM> dst_gpu{ dst_rows, dst_cols, dst_stride };
 
     // initialize
-    src_cpu.RandomInit(min_val, max_val);
-    kernel_cpu.RandomInit(min_val, max_val);
-
-    // copy to gpu
-    src_gpu.FromCPU(src_cpu.data, src_rows, src_cols);
-    kernel_gpu.FromCPU(kernel_cpu.data, ker_rows, ker_cols);
+    src.RandomInit(min_val, max_val);
+    kernel.RandomInit(min_val, max_val);
 
     cudaStream_t stream;
     cudaStreamCreate(&stream);
@@ -66,12 +70,12 @@ TEST_P(MatrixConv, Test_MatrixConv)
 
     // run cpu reference
     timer_cpu.Start();
-    test::Conv(src_cpu, kernel_cpu, dst_cpu, mode);
+    test::Conv(src, kernel, dst_cpu, mode);
     timer_cpu.End();
 
     // run gpu
     timer_gpu.Start();
-    qlm::Conv(src_gpu, kernel_gpu, dst_gpu, mode, stream);
+    qlm::Conv(src, kernel, dst_gpu, mode, stream);
     cudaStreamSynchronize(stream);
     timer_gpu.End();
 
@@ -96,6 +100,9 @@ INSTANTIATE_TEST_CASE_P(
             qlm::ConvMode::FULL,
             qlm::ConvMode::SAME,
             qlm::ConvMode::VALID
-        )
+        ),
+        ::testing::Values(0, 3),
+        ::testing::Values(0, 3),
+        ::testing::Values(0, 3)
     )
 );

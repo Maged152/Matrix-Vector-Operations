@@ -4,15 +4,16 @@
 
 namespace test
 {
-    void Conv(const Matrix& src, const Matrix& kernel, Matrix& dst, const qlm::ConvMode mode)
+    template<qlm::MemType mem_type>
+    void Conv(const qlm::Matrix<mem_type>& src, const qlm::Matrix<mem_type>& kernel, qlm::Matrix<mem_type>& dst, const qlm::ConvMode mode)
     {
-        const int ker_rows = kernel.rows;
-        const int ker_cols = kernel.columns;
+        const int ker_rows = kernel.Rows();
+        const int ker_cols = kernel.Columns();
         const int center_x = ker_cols / 2;
         const int center_y = ker_rows / 2;
 
-        const int src_rows = src.rows;
-        const int src_cols = src.columns;
+        const int src_rows = src.Rows();
+        const int src_cols = src.Columns();
 
         int out_rows = 0;
         int out_cols = 0;
@@ -45,7 +46,7 @@ namespace test
         }
 
         // validate dst size
-        if (dst.rows != out_rows || dst.columns != out_cols)
+        if (dst.Rows() != out_rows || dst.Columns() != out_cols)
             throw std::runtime_error("dst has incorrect dimensions for selected conv mode");
 
         auto out_of_bounds = [&](int r, int c)->bool {
@@ -80,4 +81,6 @@ namespace test
         }
     }
 
+    template void Conv<qlm::MemType::CPU>(const MatrixCPU&, const MatrixCPU&, MatrixCPU&, const qlm::ConvMode);
+    template void Conv<qlm::MemType::UM>(const MatrixUM&, const MatrixUM&, MatrixUM&, const qlm::ConvMode);
 }

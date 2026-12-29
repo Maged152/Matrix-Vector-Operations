@@ -233,5 +233,17 @@ namespace qlm
                     }
                 }
             }
+
+            void LinearInit()
+            {
+                for (int r = 0; r < rows; r++)
+                {
+                    for (int c = 0; c < columns; c++)
+                    {
+                        const int i = r * columns + c;
+                        this->Set(r, c, static_cast<float>(i));
+                    }
+                }
+            }
     };
 }
