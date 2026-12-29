@@ -40,6 +40,10 @@ namespace test
     template<qlm::MemType mem_type>
     void Div(const qlm::Matrix<mem_type>& src0, const float src, qlm::Matrix<mem_type>& dst);
 
+    // activation
+    template<qlm::MemType mem_type>
+    void Activation(const qlm::Matrix<mem_type>& input, qlm::Matrix<mem_type>& output, const qlm::ActivationMode mode);
+
     // image processing operation
     template<qlm::MemType mem_type>
     void Conv(const qlm::Matrix<mem_type>& src, const qlm::Matrix<mem_type>& kernel, qlm::Matrix<mem_type>& dst, const qlm::ConvMode mode);

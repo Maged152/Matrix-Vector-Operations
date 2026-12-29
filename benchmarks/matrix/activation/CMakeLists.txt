@@ -1,0 +1,11 @@
+add_benchmarks(bench_matrix
+    activation_step
+    activation_linear
+    activation_sigmoid
+    activation_relu
+    activation_tanh
+    activation_leaky_relu
+    activation_swish
+    activation_elu
+    activation_gelu
+)

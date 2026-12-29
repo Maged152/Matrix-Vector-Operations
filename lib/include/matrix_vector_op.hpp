@@ -6,6 +6,7 @@
 #include "matrix/matrix.hpp"
 #include "matrix/matrix_generic.hpp"
 #include "matrix/matrix_image.hpp"
+#include "matrix/matrix_ai.hpp"
 #include "vector/vector_generic.hpp"
 #include "vector/vector_dsp.hpp"
 #include "vector/vector_ai.hpp"
