@@ -131,6 +131,16 @@ namespace qlm
                 }
             }
 
+            void Zeros(cudaStream_t stream = 0)
+            {
+                SetMemory(data, static_cast<std::size_t>(length), 0.0f, mem_type, stream);
+            }
+
+            void SetValues(const float value, cudaStream_t stream = 0)
+            {
+                SetMemory(data, static_cast<std::size_t>(length), value, mem_type, stream);
+            }
+
             void PrefetchToGPU() const
             {
                 if constexpr (mem_type == MemType::UM)

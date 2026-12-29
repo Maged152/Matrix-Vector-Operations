@@ -15,6 +15,7 @@ Header: `vector/vector.hpp`. One-dimensional dynamic array.
 | `Alloc(int len)` | Free current storage and allocate `len` floats. |
 | `FromCPU(const float* src, int len)` | Reallocate to `len` and copy from host. |
 | `ToCPU(float* dst, int len)` | Copy to host; does nothing unless `len == Length()`. |
+| `Zeros(cudaStream_t stream = 0)` / `SetValues(float value, cudaStream_t stream = 0)` | Fill all elements with `0` / `value` via `SetMemory`. For `GPU` and `UM` the fill is enqueued on `stream`; for `CPU` and `PINNED` it runs on the host. |
 | `PrefetchToGPU()` / `PrefetchToCPU()` | Unified-memory hints; no-op for other memory types. |
 | `Print()` / `RandomInit(min, max)` | Print elements / per-element random fill (slow; see warnings). |
 
@@ -45,6 +46,7 @@ Header: `matrix/matrix.hpp`. Row-major 2D array with a leading dimension (`strid
 | `Alloc(int rows, int columns, int stride = -1)` | Free and allocate. If `stride` is positive and at least `columns`, it is used; otherwise `stride = columns`. |
 | `FromCPU(const float* src, int rows, int columns, int stride = -1)` | Allocate and copy from a tightly packed source (`src[r * columns + c]`) into destination rows with the chosen stride. |
 | `ToCPU(float* dst, int rows, int columns)` | Copy to a tightly packed host buffer; does nothing unless dimensions match. |
+| `Zeros(cudaStream_t stream = 0)` / `SetValues(float value, cudaStream_t stream = 0)` | Fill the entire allocation (`rows * stride` floats, including padding) with `0` / `value` via `SetMemory`. For `GPU` and `UM` the fill is enqueued on `stream`; for `CPU` and `PINNED` it runs on the host. |
 | `PrefetchToGPU()` / `PrefetchToCPU()` | Unified-memory hints. |
 | `Print()` / `RandomInit(min, max)` | Print rows / random fill (slow; see warnings). |
 

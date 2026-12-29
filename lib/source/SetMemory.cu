@@ -1,6 +1,8 @@
 #include "memory.hpp"
 #include "device_utils.hpp"
 #include <algorithm>
+#include <bit>
+#include <cstdint>
 
 namespace qlm
 {
@@ -28,11 +30,11 @@ namespace qlm
         {
             case MemType::CPU:
             case MemType::PINNED:
-            case MemType::UM:
                 std::fill(ptr, ptr + length, value);
                 return;
 
             case MemType::GPU:
+            case MemType::UM:
                 break;
 
             default:
@@ -42,13 +44,25 @@ namespace qlm
         // Ignore any pre-existing sticky CUDA error so it is not attributed to this call.
         (void)cudaGetLastError();
 
-        const std::size_t num_blocks = (length + qlm::block_size - 1) / qlm::block_size;
-        SetMemory_Cuda<<<static_cast<unsigned int>(num_blocks), qlm::block_size, 0, stream>>>(ptr, length, value);
-
-        const cudaError_t launch_err = cudaGetLastError();
-        if (launch_err != cudaSuccess)
+        if (std::bit_cast<std::uint32_t>(value) == 0u)
         {
-            throw std::runtime_error(cudaGetErrorString(launch_err));
+            const cudaError_t memset_err = cudaMemsetAsync(ptr, 0, length * sizeof(float), stream);
+            if (memset_err != cudaSuccess)
+            {
+                throw std::runtime_error(cudaGetErrorString(memset_err));
+            }
+            return;
+        }
+        else
+        {
+            const std::size_t num_blocks = (length + qlm::block_size - 1) / qlm::block_size;
+            SetMemory_Cuda<<<static_cast<unsigned int>(num_blocks), qlm::block_size, 0, stream>>>(ptr, length, value);
+
+            const cudaError_t launch_err = cudaGetLastError();
+            if (launch_err != cudaSuccess)
+            {
+                throw std::runtime_error(cudaGetErrorString(launch_err));
+            }
         }
     }
 }

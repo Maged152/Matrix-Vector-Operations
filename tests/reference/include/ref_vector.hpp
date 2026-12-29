@@ -89,4 +89,11 @@ namespace test
     // vector ai operations
     template<qlm::MemType mem_type>
     void Activation(const qlm::Vector<mem_type>& input, qlm::Vector<mem_type>& output, const qlm::ActivationMode mode);
+
+    // initialization operations
+    template<qlm::MemType mem_type>
+    void Zeros(qlm::Vector<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void SetValues(qlm::Vector<mem_type>& dst, const float value);
 }
