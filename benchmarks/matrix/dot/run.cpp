@@ -24,11 +24,11 @@ int main(int argc, char** argv)
     const std::vector<float> a = bench::MakeRandom(count, 0.0f, 1.0f);
     const std::vector<float> b = bench::MakeRandom(count, 0.0f, 1.0f);
 
-    test::Matrix a_cpu(size, size);
-    test::Matrix b_cpu(size, size);
-    test::Matrix output_cpu(size, size);
-    std::copy(a.begin(), a.end(), a_cpu.data);
-    std::copy(b.begin(), b.end(), b_cpu.data);
+    qlm::Matrix<qlm::MemType::CPU> a_cpu(size, size);
+    qlm::Matrix<qlm::MemType::CPU> b_cpu(size, size);
+    qlm::Matrix<qlm::MemType::CPU> output_cpu(size, size);
+    std::copy(a.begin(), a.end(), a_cpu.Data());
+    std::copy(b.begin(), b.end(), b_cpu.Data());
 
     qlm::Matrix<qlm::MemType::GPU> a_gpu(size, size);
     qlm::Matrix<qlm::MemType::GPU> b_gpu(size, size);

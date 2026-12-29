@@ -3,7 +3,7 @@
 ## Layout
 
 - `tests/unit_tests`: GoogleTest unit tests. Each `source/vector/Test_*.cpp` or `source/matrix/Test_*.cpp` file becomes one test executable; include `test_helper.hpp` for comparison and timing helpers.
-- `tests/reference`: CPU reference implementations in namespace `test` (`test::Matrix`, `test::VectorCPU`, `test::VectorUM`), linked by unit tests and benchmarks.
+- `tests/reference`: CPU reference implementations in namespace `test` (`test::MatrixCPU`, `test::MatrixUM`, `test::VectorCPU`, `test::VectorUM`), linked by unit tests and benchmarks.
 - `benchmarks`: benchmark cases and `run_benchmarks.py`. Benchmark directories under `benchmarks/vector/` and `benchmarks/matrix/` define `call.hpp` case data, `run.cpp`, and `CMakeLists.txt` calling `add_benchmarks(...)`.
 - `lib/include` and `lib/source`: public headers and CUDA/C++ implementation.
 - `docs`: this documentation.

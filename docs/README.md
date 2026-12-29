@@ -6,6 +6,7 @@
   - [Activation](functions/activation.md): `Activation`
   - [1D convolution](functions/vector-conv.md): `Conv`
 - **Matrix operations**
+  - [Element-wise](functions/matrix-elementwise.md): `Add`, `Sub`, `Mul`, `Div` (matrix-matrix and matrix-scalar)
   - [Multiplication](functions/matrix-dot.md): `Dot`
   - [2D convolution](functions/matrix-conv.md): `Conv`
 - **Data types**

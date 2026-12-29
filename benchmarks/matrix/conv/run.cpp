@@ -45,11 +45,11 @@ int main(int argc, char** argv)
     const std::vector<float> src = bench::MakeRandom(src_count, 0.0f, 1.0f);
     const std::vector<float> kernel = bench::MakeRandom(kernel_count, 0.0f, 1.0f);
 
-    test::Matrix src_cpu(rows, cols);
-    test::Matrix kernel_cpu(kernel_rows, kernel_cols);
-    test::Matrix output_cpu(dst_rows, dst_cols);
-    std::copy(src.begin(), src.end(), src_cpu.data);
-    std::copy(kernel.begin(), kernel.end(), kernel_cpu.data);
+    qlm::Matrix<qlm::MemType::CPU> src_cpu(rows, cols);
+    qlm::Matrix<qlm::MemType::CPU> kernel_cpu(kernel_rows, kernel_cols);
+    qlm::Matrix<qlm::MemType::CPU> output_cpu(dst_rows, dst_cols);
+    std::copy(src.begin(), src.end(), src_cpu.Data());
+    std::copy(kernel.begin(), kernel.end(), kernel_cpu.Data());
 
     qlm::Matrix<qlm::MemType::GPU> src_gpu(rows, cols);
     qlm::Matrix<qlm::MemType::GPU> kernel_gpu(kernel_rows, kernel_cols);

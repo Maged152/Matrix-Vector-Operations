@@ -149,20 +149,25 @@ namespace bench
         return ComputeSNR(reference.Data(), downloaded.data(), count, threshold_db);
     }
 
-    template <typename MatrixRef, qlm::MemType mem_type>
-    inline CheckResult VerifySNR(const MatrixRef& reference, const qlm::Matrix<mem_type>& gpu_actual,
+    template <qlm::MemType ref_mem_type, qlm::MemType mem_type>
+    inline CheckResult VerifySNR(const qlm::Matrix<ref_mem_type>& reference, const qlm::Matrix<mem_type>& gpu_actual,
                                  double threshold_db = 100.0)
     {
         const std::size_t rows = static_cast<std::size_t>(gpu_actual.Rows());
         const std::size_t cols = static_cast<std::size_t>(gpu_actual.Columns());
         const std::size_t count = rows * cols;
+        std::vector<float> reference_values(count, 0.0f);
         std::vector<float> downloaded(count, 0.0f);
         for (std::size_t r = 0; r < rows; ++r)
         {
+            for (std::size_t c = 0; c < cols; ++c)
+            {
+                reference_values[r * cols + c] = reference.Get(static_cast<int>(r), static_cast<int>(c));
+            }
             CopyD2H(downloaded.data() + r * cols,
                     gpu_actual.Data() + r * static_cast<std::size_t>(gpu_actual.Stride()), cols);
         }
-        return ComputeSNR(reference.data, downloaded.data(), count, threshold_db);
+        return ComputeSNR(reference_values.data(), downloaded.data(), count, threshold_db);
     }
 
     inline void PrintField(const char* label, const std::string& value)

@@ -24,7 +24,7 @@ Namespace: `qlm`.
 | Name | Description |
 | --- | --- |
 | `input` | Input matrix, shape `R x C`. |
-| `kernel` | Kernel matrix, shape `kr x kc`; must be contiguous (no row padding). |
+| `kernel` | Kernel matrix, shape `kr x kc`. |
 | `output` | Pre-allocated output matrix; shape depends on `mode`. |
 | `mode` | `ConvMode::FULL`, `ConvMode::SAME`, or `ConvMode::VALID`. |
 | `stream` | CUDA stream for the kernel launch; default `0`. |
@@ -65,9 +65,8 @@ int main()
 
 ## Notes
 
-- The kernel must be contiguous (no row padding) and is used as `kr * kc` floats.
 - Kernel size must be at most 4096 floats total (16 KiB) or `Conv` throws `std::runtime_error`.
 - Allocate `output` with the exact shape from the table; shape is not validated.
-- `input` and `output` may use padded strides.
+- `input`, `kernel`, and `output` may use padded strides (`Matrix::Stride()`); the kernel is copied row by row to constant memory respecting its stride.
 - `Conv` uses a shared kernel buffer; do not run `Conv` calls concurrently on different streams.
 - Calls are asynchronous on `stream`; synchronize before reading results. See [Types and Memory](../types-and-memory.md#streams-and-warnings).

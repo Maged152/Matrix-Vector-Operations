@@ -4,6 +4,11 @@
 - It is fine to edit files and run builds/tests without committing.
 - Naming convention: use PascalCase for function names and snake_case for variable names.
 - Keep each variable declaration and its initialization on one line.
+- For every new function/operation, always add all of the following and verify them before considering the work complete:
+  - Scalar/CPU reference implementation
+  - Unit test
+  - Benchmark
+  - Documentation (update the relevant file under `docs/`)
 
 ## Rule: Always Improving (Proactive Skill Creation)
 
