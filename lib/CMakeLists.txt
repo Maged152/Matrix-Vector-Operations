@@ -23,7 +23,7 @@ find_package(CUDAToolkit REQUIRED)
 
 # Create the static library
 add_library(${PROJECT_NAME} STATIC ${cpu_source_files} ${gpu_source_files})
-target_link_libraries(${PROJECT_NAME} PUBLIC qlm::ThreadPool CUDA::cudart)
+target_link_libraries(${PROJECT_NAME} PUBLIC qlm::ThreadPool CUDA::cudart CUDA::curand)
 set_target_properties(${PROJECT_NAME} PROPERTIES 
                         CUDA_SEPARABLE_COMPILATION ON
                         CUDA_RESOLVE_DEVICE_SYMBOLS ON

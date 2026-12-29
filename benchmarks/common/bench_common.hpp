@@ -149,6 +149,21 @@ namespace bench
         return ComputeSNR(reference.Data(), downloaded.data(), count, threshold_db);
     }
 
+    inline std::size_t CountOutOfRange(const float* values, const std::size_t count,
+                                       const float min_value, const float max_value)
+    {
+        std::size_t invalid_count = 0;
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            const float value = values[i];
+            if (!(value >= min_value && value <= max_value))
+            {
+                ++invalid_count;
+            }
+        }
+        return invalid_count;
+    }
+
     template <qlm::MemType ref_mem_type, qlm::MemType mem_type>
     inline CheckResult VerifySNR(const qlm::Matrix<ref_mem_type>& reference, const qlm::Matrix<mem_type>& gpu_actual,
                                  double threshold_db = 100.0)
@@ -245,6 +260,20 @@ namespace bench
         PrintCaseFields(size, param);
         PrintTimingFields(reference_timer, gpu_timer);
         PrintField("SNR", check.metric + " dB");
+        std::cout << '\n';
+    }
+
+    inline void PrintRandomResult(const char* operation, const char* variant,
+                                  const std::string& size, const char* param,
+                                  const CheckResult& check,
+                                  const qlm::Timer<qlm::usec>& reference_timer,
+                                  const qlm::Timer<qlm::usec>& gpu_timer)
+    {
+        PrintResultHeader(operation, variant);
+        PrintField("Status", check.pass ? "PASS" : "FAIL");
+        PrintCaseFields(size, param);
+        PrintTimingFields(reference_timer, gpu_timer);
+        PrintField("Out of range", check.metric);
         std::cout << '\n';
     }
 }

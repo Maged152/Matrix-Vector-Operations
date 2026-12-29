@@ -137,4 +137,13 @@ namespace qlm
                 break;
         }
     }
+
+    // Fill contiguous storage with uniform pseudo-random values in [min_value, max_value].
+    // GPU/UM: data must be 16-byte aligned (container allocations satisfy this).
+    // Seed reproducibility is per backend, length, memory type, launch configuration
+    // (block size / grid cap), and CUDA implementation; it is not index-stable.
+    void FillUniform(float* data, const std::size_t length,
+                     const float min_value, const float max_value,
+                     const unsigned long long seed, const MemType mem_type,
+                     cudaStream_t stream = 0);
 }

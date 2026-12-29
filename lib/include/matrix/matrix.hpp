@@ -161,11 +161,6 @@ namespace qlm
                 }
             }
 
-            void Zeros(cudaStream_t stream = 0)
-            {
-                SetMemory(data, static_cast<std::size_t>(rows) * static_cast<std::size_t>(stride), 0.0f, mem_type, stream);
-            }
-
             void SetValues(const float value, cudaStream_t stream = 0)
             {
                 SetMemory(data, static_cast<std::size_t>(rows) * static_cast<std::size_t>(stride), value, mem_type, stream);
@@ -229,19 +224,11 @@ namespace qlm
             }
 
             // random initialization
-            void RandomInit(const float min_value, const float max_value)
+            void RandomInit(const float min_value, const float max_value,
+                            const unsigned long long seed = std::random_device{}(),
+                            cudaStream_t stream = 0)
             {
-                std::random_device rd;
-                std::mt19937 gen(rd());
-                std::uniform_real_distribution<float> dis(min_value, max_value);
-
-                for (int r = 0; r < rows; r++)
-                {
-                    for (int c = 0; c < columns; c++)
-                    {
-                        this->Set(r, c, dis(gen));
-                    }
-                }
+                FillUniform(data, static_cast<std::size_t>(rows) * static_cast<std::size_t>(stride), min_value, max_value, seed, mem_type, stream);
             }
 
             void LinearInit()

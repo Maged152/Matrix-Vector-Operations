@@ -46,9 +46,6 @@ namespace test
 
     // initialization operations
     template<qlm::MemType mem_type>
-    void Zeros(qlm::Matrix<mem_type>& dst);
-
-    template<qlm::MemType mem_type>
     void SetValues(qlm::Matrix<mem_type>& dst, const float value);
 
     // image processing operation

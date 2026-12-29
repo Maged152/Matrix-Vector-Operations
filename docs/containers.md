@@ -15,9 +15,9 @@ Header: `vector/vector.hpp`. One-dimensional dynamic array.
 | `Alloc(int len)` | Free current storage and allocate `len` floats. |
 | `FromCPU(const float* src, int len)` | Reallocate to `len` and copy from host. |
 | `ToCPU(float* dst, int len)` | Copy to host; does nothing unless `len == Length()`. |
-| `Zeros(cudaStream_t stream = 0)` / `SetValues(float value, cudaStream_t stream = 0)` | Fill all elements with `0` / `value` via `SetMemory`. For `GPU` and `UM` the fill is enqueued on `stream`; for `CPU` and `PINNED` it runs on the host. |
+| `SetValues(float value, cudaStream_t stream = 0)` | Fill all elements with `value` via `SetMemory`. For `GPU` and `UM` the fill is enqueued on `stream`; for `CPU` and `PINNED` it runs on the host. |
 | `PrefetchToGPU()` / `PrefetchToCPU()` | Unified-memory hints; no-op for other memory types. |
-| `Print()` / `RandomInit(min, max)` | Print elements / per-element random fill (slow; see warnings). |
+| `Print()` / `RandomInit(min, max, seed = std::random_device{}(), stream = 0)` | Print elements / uniform random fill; see [Random initialization](#random-initialization). |
 
 ## `qlm::Array<N, MemType>`
 
@@ -31,7 +31,7 @@ Header: `vector/array.hpp`. Fixed-size array of `N` floats (`N > 0`), backed by 
 | `Set(int i, float value)` / `Get(int i)` | Single-element access. |
 | `FromCPU(const float* src)` / `ToCPU(float* dst)` | Copy exactly `N` floats from/to host. |
 | `PrefetchToGPU()` / `PrefetchToCPU()` | Unified-memory hints. |
-| `Print()` / `RandomInit(min, max)` | Print elements / random fill. |
+| `Print()` / `RandomInit(min, max)` | Print elements / random fill forwarded to the underlying `Vector`. |
 
 ## `qlm::Matrix<MemType>`
 
@@ -46,9 +46,28 @@ Header: `matrix/matrix.hpp`. Row-major 2D array with a leading dimension (`strid
 | `Alloc(int rows, int columns, int stride = -1)` | Free and allocate. If `stride` is positive and at least `columns`, it is used; otherwise `stride = columns`. |
 | `FromCPU(const float* src, int rows, int columns, int stride = -1)` | Allocate and copy from a tightly packed source (`src[r * columns + c]`) into destination rows with the chosen stride. |
 | `ToCPU(float* dst, int rows, int columns)` | Copy to a tightly packed host buffer; does nothing unless dimensions match. |
-| `Zeros(cudaStream_t stream = 0)` / `SetValues(float value, cudaStream_t stream = 0)` | Fill the entire allocation (`rows * stride` floats, including padding) with `0` / `value` via `SetMemory`. For `GPU` and `UM` the fill is enqueued on `stream`; for `CPU` and `PINNED` it runs on the host. |
+| `SetValues(float value, cudaStream_t stream = 0)` | Fill the entire allocation (`rows * stride` floats, including padding) with `value` via `SetMemory`. For `GPU` and `UM` the fill is enqueued on `stream`; for `CPU` and `PINNED` it runs on the host. |
 | `PrefetchToGPU()` / `PrefetchToCPU()` | Unified-memory hints. |
-| `Print()` / `RandomInit(min, max)` | Print rows / random fill (slow; see warnings). |
+| `Print()` / `RandomInit(min, max, seed = std::random_device{}(), stream = 0)` | Print rows / uniform random fill of the entire allocation (`rows * stride` floats, including padding); see [Random initialization](#random-initialization). |
+
+### Random initialization
+
+`Vector::RandomInit` and `Matrix::RandomInit` fill their storage with uniform pseudo-random values in the requested range:
+
+```cpp
+template<MemType mem_type>
+void RandomInit(float min_value, float max_value,
+                unsigned long long seed = std::random_device{}(),
+                cudaStream_t stream = 0);
+```
+
+- `CPU` and `PINNED` memory: generated on the host with `std::mt19937_64` and `std::uniform_real_distribution<float>`, writing directly to the storage pointer. This is synchronous.
+- `GPU` and `UM` memory: generated on the device with cuRAND using `curandStatePhilox4_32_10_t`. Each thread initializes one state from `(seed, thread_id)` and generates four values per `curand_uniform4` call, stored with vectorized `float4` writes inside a capped grid-stride loop. The kernel is enqueued on `stream`. When the buffer needs more than the grid cap (1024 blocks of 256 threads), the grid-stride loop lets each thread process additional `float4` groups, so every element is still written exactly once.
+- The device path requires the base pointer to be 16-byte aligned for the `float4` stores. `Vector` and `Matrix` allocations from `cudaMalloc`/`cudaMallocManaged` satisfy this; the internal `qlm::FillUniform` helper must not be given an unaligned slice.
+- `UM` waits for the kernel to finish before returning so host reads are immediately valid. `GPU` returns asynchronously; call `cudaStreamSynchronize(stream)` before reading the results.
+- `Matrix` fills the whole allocation (`rows * stride` floats, including padding), matching `SetValues`.
+- The CPU and GPU implementations use different generators. A fixed seed is reproducible per backend only when the length, memory type, launch configuration (block size / grid cap), and CUDA implementation stay the same; changing the size or grid configuration changes which thread sequence produces which element. CPU and GPU produce different value sequences for the same seed, and the sequence is not index-stable across configurations. Without a seed argument, a fresh seed is drawn with `std::random_device`.
+- Values are drawn uniformly from `[min_value, max_value)`; floating-point rounding may produce the upper endpoint (`max_value`).
 
 ### Stride example
 

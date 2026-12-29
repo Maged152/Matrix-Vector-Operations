@@ -1,3 +1,3 @@
 add_benchmarks(bench_vector
-    zeros
+    random_init
 )

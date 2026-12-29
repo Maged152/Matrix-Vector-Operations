@@ -1,10 +1,14 @@
 #include "thread_pool.hpp"
 #include "reference.hpp"
+#include <algorithm>
+#include <array>
+#include <cstddef>
 #include <string>
 #include "print_types.hpp"
 #include <gtest/gtest.h>
 #include <iostream>
 #include <cmath>
+#include <vector>
 
 #define ANSI_TXT_GRN "\033[0;32m"
 #define ANSI_TXT_RED "\033[0;31m"
@@ -78,6 +82,70 @@ namespace test
 		}
 
 
+	}
+
+	// check random values distribution and ordering
+	inline bool CheckRandom(const float* v, const std::size_t count,
+	                        const float min_value, const float max_value, const double threshold)
+	{
+		constexpr int BINS = 10;
+		if (v == nullptr || count < 3 || max_value <= min_value)
+		{
+			return false;
+		}
+
+		const double range = static_cast<double>(max_value) - static_cast<double>(min_value);
+		std::array<double, BINS> bin_counts{};
+		double mean = 0.0;
+
+		for (std::size_t i = 0; i < count; i++)
+		{
+			const float x = v[i];
+			if (!(x >= min_value && x <= max_value))
+			{
+				return false;
+			}
+
+			const int bin = static_cast<int>((static_cast<double>(x) - min_value) / range * BINS);
+			bin_counts[std::min(bin, BINS - 1)]++;
+			mean += static_cast<double>(x);
+		}
+		mean /= static_cast<double>(count);
+
+		const double expected = static_cast<double>(count) / BINS;
+		double spread_error = 0.0;
+		for (const double c : bin_counts)
+		{
+			spread_error = std::max(spread_error, std::abs(c - expected) / expected);
+		}
+
+		double variance = 0.0;
+		double covariance = 0.0;
+		for (std::size_t i = 0; i < count; i++)
+		{
+			const double centered = static_cast<double>(v[i]) - mean;
+			variance += centered * centered;
+			if (i + 1 < count)
+			{
+				covariance += centered * (static_cast<double>(v[i + 1]) - mean);
+			}
+		}
+		variance /= static_cast<double>(count);
+		covariance /= static_cast<double>(count - 1);
+
+		if (variance == 0.0)
+		{
+			return false;
+		}
+
+		const double correlation = std::abs(covariance / variance);
+		return spread_error <= threshold && correlation <= threshold;
+	}
+
+	inline bool CheckRandom(const std::vector<float>& v,
+	                        const float min_value, const float max_value, const double threshold)
+	{
+		return CheckRandom(v.data(), v.size(), min_value, max_value, threshold);
 	}
 
 	// compare

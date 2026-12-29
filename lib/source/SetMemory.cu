@@ -44,25 +44,13 @@ namespace qlm
         // Ignore any pre-existing sticky CUDA error so it is not attributed to this call.
         (void)cudaGetLastError();
 
-        if (std::bit_cast<std::uint32_t>(value) == 0u)
-        {
-            const cudaError_t memset_err = cudaMemsetAsync(ptr, 0, length * sizeof(float), stream);
-            if (memset_err != cudaSuccess)
-            {
-                throw std::runtime_error(cudaGetErrorString(memset_err));
-            }
-            return;
-        }
-        else
-        {
-            const std::size_t num_blocks = (length + qlm::block_size - 1) / qlm::block_size;
-            SetMemory_Cuda<<<static_cast<unsigned int>(num_blocks), qlm::block_size, 0, stream>>>(ptr, length, value);
+        const std::size_t num_blocks = (length + qlm::block_size - 1) / qlm::block_size;
+        SetMemory_Cuda<<<static_cast<unsigned int>(num_blocks), qlm::block_size, 0, stream>>>(ptr, length, value);
 
-            const cudaError_t launch_err = cudaGetLastError();
-            if (launch_err != cudaSuccess)
-            {
-                throw std::runtime_error(cudaGetErrorString(launch_err));
-            }
+        const cudaError_t launch_err = cudaGetLastError();
+        if (launch_err != cudaSuccess)
+        {
+            throw std::runtime_error(cudaGetErrorString(launch_err));
         }
     }
 }
