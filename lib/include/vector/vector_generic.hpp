@@ -27,9 +27,6 @@ namespace qlm
     void Corr(const Vector<mem_type>& src0, const Vector<mem_type>& src1, Array<1, mem_type>& dst, cudaStream_t stream = 0);
 
     template<MemType mem_type>
-    void Dot(const Vector<mem_type>& src0, const Vector<mem_type>& src1, Array<1, mem_type>& dst, cudaStream_t stream = 0);
-
-    template<MemType mem_type>
     void Angle(const Vector<mem_type>& src0, const Vector<mem_type>& src1, Array<1, mem_type>& dst, cudaStream_t stream = 0);
 
     // vector operations
@@ -38,9 +35,6 @@ namespace qlm
 
     template<MemType mem_type>
     void Unit(const Vector<mem_type>& src, Vector<mem_type>& dst, cudaStream_t stream = 0);
-
-    template<MemType mem_type>
-    void Sum(const Vector<mem_type>& src, Array<1, mem_type>& result, cudaStream_t stream = 0);
 
     template<MemType mem_type>
     void Mean(const Vector<mem_type>& src, Array<1, mem_type>& dst, cudaStream_t stream = 0);

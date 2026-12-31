@@ -10,5 +10,6 @@
 #include "vector/vector_generic.hpp"
 #include "vector/vector_dsp.hpp"
 #include "vector/vector_ai.hpp"
+#include "vector/vector_reduction.hpp"
 
 #define USED_CONST_MEM_BYTES 16 * 1024 // 16 KB
