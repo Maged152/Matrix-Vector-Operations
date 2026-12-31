@@ -39,12 +39,12 @@ def repo_root() -> Path:
 
 
 def default_output_path(root: Path, now: _dt.datetime | None = None) -> Path:
-    timestamp = (now or _dt.datetime.now()).strftime("%Y%m%d_%H%M%S")
+    date = (now or _dt.datetime.now()).strftime("%Y_%m_%d")
     results_dir = root / "benchmarks" / "results"
-    candidate = results_dir / f"bm_result_{timestamp}.csv"
+    candidate = results_dir / f"bm_result_{date}.csv"
     suffix = 1
     while candidate.exists():
-        candidate = results_dir / f"bm_result_{timestamp}_{suffix}.csv"
+        candidate = results_dir / f"bm_result_{date}_{suffix}.csv"
         suffix += 1
     return candidate
 
@@ -83,7 +83,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help=(
             "Output CSV path "
-            "(default: <repo>/benchmarks/results/bm_result_<timestamp>.csv)"
+            "(default: <repo>/benchmarks/results/bm_result_<year>_<month>_<day>.csv)"
         ),
     )
     parser.add_argument(

@@ -48,7 +48,7 @@ python benchmarks/run_benchmarks.py --filter conv
 python benchmarks/run_benchmarks.py --compare A.csv B.csv
 ```
 
-The script configures and builds the `benchmarks` target with preset `cuda_release` (configuration `Release`), discovers `bench_*` executables under the build directory, runs each one, and writes a CSV to `benchmarks/results/bm_result_<timestamp>.csv`. Use `--no-build` to skip configure/build, `--preset` or `--build-dir` to change the build, `--output` to choose the CSV path, `--timeout` for a per-executable timeout (seconds), and `--filter NAME` (comma-separated or repeated) to select executables by case-insensitive substring of the executable name. `--compare` matches rows by `operation`, `variant`, `size`, and `param`; differing values are written as `A|B`, and `--compare-output`, `--rtol`, and `--atol` control output and numeric tolerance.
+The script configures and builds the `benchmarks` target with preset `cuda_release` (configuration `Release`), discovers `bench_*` executables under the build directory, runs each one, and writes a CSV to `benchmarks/results/bm_result_<year>_<month>_<day>.csv` (with `_1`, `_2`, ... appended if that file already exists). Use `--no-build` to skip configure/build, `--preset` or `--build-dir` to change the build, `--output` to choose the CSV path, `--timeout` for a per-executable timeout (seconds), and `--filter NAME` (comma-separated or repeated) to select executables by case-insensitive substring of the executable name. `--compare` matches rows by `operation`, `variant`, `size`, and `param`; differing values are written as `A|B`, and `--compare-output`, `--rtol`, and `--atol` control output and numeric tolerance.
 
 CSV columns:
 
