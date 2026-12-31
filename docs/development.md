@@ -12,7 +12,7 @@ Run tests and benchmarks as described in [Build and Run](build-and-run.md).
 
 ## Adding an operation
 
-1. Declare the public function in the relevant header under `lib/include` (and include that header from `matrix_vector_op.hpp` if it belongs in the umbrella header).
+1. Declare the public function in the relevant header under `lib/include` (and include that header from `matrix_vector_op.hpp` if it belongs in the umbrella header). Order parameters as inputs (vectors/matrices), outputs (vectors/matrices), control parameters (for example `Norm_t`), then `cudaStream_t stream` last.
 2. Implement the kernel and host wrapper in `lib/source/...`, and explicitly instantiate the template for `MemType::GPU` and `MemType::UM` (the supported operation memory types).
 3. Add the CPU reference declaration and implementation under `tests/reference` (explicitly instantiate `CPU` and `UM` for vector templates).
 4. Add a unit test under `tests/unit_tests/source/vector/` or `matrix/` using `test_helper.hpp`. Re-run CMake configure after adding files, because the test and reference source lists use globs without `CONFIGURE_DEPENDS`.

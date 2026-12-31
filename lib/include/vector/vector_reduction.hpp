@@ -10,4 +10,7 @@ namespace qlm
 
     template<MemType mem_type>
     void Sum(const Vector<mem_type>& src, Array<1, mem_type>& result, cudaStream_t stream = 0);
+
+    template<MemType mem_type>
+    void Norm(const Vector<mem_type>& src, Array<1, mem_type>& dst, const Norm_t norm, cudaStream_t stream = 0);
 }

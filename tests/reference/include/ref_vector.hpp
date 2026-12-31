@@ -59,7 +59,7 @@ namespace test
     void MinMax(const qlm::Vector<mem_type>& src, float& dst_min, float& dst_max);
 
     template<qlm::MemType mem_type>
-    void Norm(const qlm::Vector<mem_type>& src, const qlm::Norm_t norm, float& dst);
+    void Norm(const qlm::Vector<mem_type>& src, float& dst, const qlm::Norm_t norm);
 
     template<qlm::MemType mem_type>
     void ArgMin(const qlm::Vector<mem_type>& src, VectorCPU& dst);

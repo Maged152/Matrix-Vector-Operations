@@ -52,9 +52,6 @@ namespace qlm
     void MinMax(const Vector<mem_type>& src, Array<1, mem_type>& dst_min, Array<1, mem_type>& dst_max, cudaStream_t stream = 0);
 
     template<MemType mem_type>
-    void Norm(const Vector<mem_type>& src, const Norm_t norm, Array<1, mem_type>& dst, cudaStream_t stream = 0);
-
-    template<MemType mem_type>
     void ArgMin(const Vector<mem_type>& src, Vector<mem_type>& dst, cudaStream_t stream = 0);
 
     template<MemType mem_type>

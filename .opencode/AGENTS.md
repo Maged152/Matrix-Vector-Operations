@@ -4,6 +4,7 @@
 - It is fine to edit files and run builds/tests without committing.
 - Naming convention: use PascalCase for function names and snake_case for variable names.
 - Keep each variable declaration and its initialization on one line.
+- API parameter order: inputs (vectors/matrices) first, then outputs (vectors/matrices), then control parameters (e.g. `Norm_t`), and `cudaStream_t stream` last.
 - For every new function/operation, always add all of the following and verify them before considering the work complete:
   - Scalar/CPU reference implementation
   - Unit test
