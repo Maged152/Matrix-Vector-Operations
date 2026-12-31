@@ -19,6 +19,11 @@ namespace qlm
     void Div(const Vector<mem_type>& src0, const Vector<mem_type>& src1, Vector<mem_type>& dst, cudaStream_t stream = 0);
 
     template<MemType mem_type>
+    void FMAdd(const Vector<mem_type>& src0, const Vector<mem_type>& src1,
+               const Vector<mem_type>& src2, Vector<mem_type>& dst,
+               cudaStream_t stream = 0);
+
+    template<MemType mem_type>
     void Corr(const Vector<mem_type>& src0, const Vector<mem_type>& src1, Array<1, mem_type>& dst, cudaStream_t stream = 0);
 
     template<MemType mem_type>

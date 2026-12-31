@@ -1,7 +1,7 @@
 # MVOp Documentation
 
 - **Vector operations**
-  - [Element-wise](functions/elementwise.md): `Add`, `Sub`, `Mul`, `Div` (vector-vector and vector-scalar)
+  - [Element-wise](functions/elementwise.md): `Add`, `Sub`, `Mul`, `Div` (vector-vector and vector-scalar), `FMAdd` (vector-vector-vector)
   - [Reductions](functions/reductions.md): `Sum`, `Mean`
   - [Activation](functions/activation.md): `Activation`
   - [1D convolution](functions/vector-conv.md): `Conv`
