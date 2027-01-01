@@ -2,7 +2,7 @@
 
 - **Vector operations**
   - [Element-wise](functions/elementwise.md): `Add`, `Sub`, `Mul`, `Div` (vector-vector and vector-scalar), `FMAdd` (vector-vector-vector)
-  - [Reductions](functions/reductions.md): `Sum`, `Mean`, `Dot`, `Norm`, `Max`
+  - [Reductions](functions/reductions.md): `Sum`, `Mean`, `Dot`, `Norm`, `Min`, `Max`
   - [Activation](functions/activation.md): `Activation`
   - [1D convolution](functions/vector-conv.md): `Conv`
 - **Matrix operations**
@@ -21,4 +21,4 @@
 
 These vector functions are declared in `vector/vector_generic.hpp` or `vector/vector_reduction.hpp` but not implemented in `lib/source`; calling them fails to link:
 
-`Corr`, `Angle`, `Mag`, `Unit`, `Var`, `Min`, `MinMax`, `ArgMin`, `ArgMax`, `ArgMinMax`, `WeightedSum`.
+`Corr`, `Angle`, `Mag`, `Unit`, `Var`, `MinMax`, `ArgMin`, `ArgMax`, `ArgMinMax`, `WeightedSum`.

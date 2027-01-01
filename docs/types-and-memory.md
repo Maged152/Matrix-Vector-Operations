@@ -34,7 +34,7 @@ All functions are in namespace `qlm`.
 
 - **Synchronize before reading results.** Operations accept `cudaStream_t stream = 0`, enqueue work, and return before the GPU finishes. Call `cudaStreamSynchronize(stream)` or `cudaDeviceSynchronize()` before reading results on the host or reusing a buffer elsewhere.
 - **`UM` scalars in vector-scalar operations.** These operations call `val.Get(0)` on the host to read the scalar. If the scalar was produced by an earlier asynchronous GPU call (for example a `Mean` result), synchronize first; otherwise the host copy can use a stale value.
-- **`Sum` accumulates.** `Sum` adds into `result[0]` and does not zero it; set it to zero before every call. `Mean`, `Dot`, `Norm`, and `Max` initialize their destination themselves.
+- **`Sum` accumulates.** `Sum` adds into `result[0]` and does not zero it; set it to zero before every call. `Mean`, `Dot`, `Norm`, `Min`, and `Max` initialize their destination themselves.
 - **`Conv` is not concurrency-safe.** Vector `Conv` and matrix `Conv` share one kernel buffer limited to 4096 floats (16 KiB). Do not run `Conv` calls concurrently on different streams.
 - **`RandomInit` is slow.** It writes one element at a time through `Set`; use it only for tiny examples.
 - **In-place use is not tested.** Do not rely on `dst` aliasing an input buffer; use separate buffers.

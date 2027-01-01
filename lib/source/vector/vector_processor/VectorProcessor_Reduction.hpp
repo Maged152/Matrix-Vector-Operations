@@ -15,6 +15,15 @@ namespace qlm
         return __uint_as_float(atomicMin(reinterpret_cast<unsigned int*>(addr), __float_as_uint(val)));
     }
 
+    __device__ __forceinline__ float AtomicMinFloatFast(float* const addr, const float val)
+    {
+        if (!signbit(val))
+        {
+            return __int_as_float(atomicMin(reinterpret_cast<int*>(addr), __float_as_int(val)));
+        }
+        return __uint_as_float(atomicMax(reinterpret_cast<unsigned int*>(addr), __float_as_uint(val)));
+    }
+
     // ---- Reduction operation traits ----
     struct ReductionAdd
     {
@@ -39,6 +48,19 @@ namespace qlm
         __device__ __forceinline__ static void Atomic(float* const addr, const float value)
         {
             (void)AtomicMaxFloatFast(addr, value);
+        }
+    };
+
+    struct ReductionMin
+    {
+        __device__ __forceinline__ static float Combine(const float a, const float b)
+        {
+            return OpMin(a, b);
+        }
+
+        __device__ __forceinline__ static void Atomic(float* const addr, const float value)
+        {
+            (void)AtomicMinFloatFast(addr, value);
         }
     };
 

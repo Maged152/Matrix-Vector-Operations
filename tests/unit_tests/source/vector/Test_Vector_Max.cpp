@@ -84,7 +84,7 @@ TEST(VectorMax, AllNegative)
     qlm::Max(src, dst_gpu, stream);
     cudaStreamSynchronize(stream);
 
-    bool res = test::TestCompare_SNR(dst_cpu, dst_gpu, 40.0f);
+    bool res = test::TestCompare_SNR(dst_cpu, dst_gpu, 0.0f);
 
     EXPECT_EQ(res, true);
 

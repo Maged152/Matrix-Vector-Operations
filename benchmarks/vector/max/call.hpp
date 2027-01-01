@@ -9,5 +9,5 @@ namespace bench
         int length;
     };
 
-    inline constexpr MaxCase max{"vector", "", 10000000};
+    inline constexpr MaxCase max{"vector-reduction", "", 10000000};
 }
