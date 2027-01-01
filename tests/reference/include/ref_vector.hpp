@@ -72,6 +72,12 @@ namespace test
     void Max(const qlm::Vector<mem_type>& src, float& dst);
 
     template<qlm::MemType mem_type>
+    void AbsMin(const qlm::Vector<mem_type>& src, float& dst);
+
+    template<qlm::MemType mem_type>
+    void AbsMax(const qlm::Vector<mem_type>& src, float& dst);
+
+    template<qlm::MemType mem_type>
     void MinMax(const qlm::Vector<mem_type>& src, float& dst_min, float& dst_max);
                
     // Vector-scalar operations

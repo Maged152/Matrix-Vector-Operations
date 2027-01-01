@@ -1,8 +1,8 @@
 # Vector Reductions
 
-`Sum` adds all elements of a vector; `Mean` computes their arithmetic mean; `Dot` computes the inner product of two vectors, `sum(src0[i] * src1[i])`; `Norm` computes a vector norm selected by `Norm_t`; `Min` returns the smallest element of a vector; `Max` returns the largest element.
+`Sum` adds all elements of a vector; `Mean` computes their arithmetic mean; `Dot` computes the inner product of two vectors, `sum(src0[i] * src1[i])`; `Norm` computes a vector norm selected by `Norm_t`; `Min` returns the smallest element of a vector; `Max` returns the largest element; `AbsMin` returns the smallest absolute value; `AbsMax` returns the largest absolute value.
 
-Implementation: [Vector_Sum.cu](../../lib/source/vector/Vector_Sum.cu), [Vector_Mean.cu](../../lib/source/vector/Vector_Mean.cu), [Vector_Dot.cu](../../lib/source/vector/Vector_Dot.cu), [Vector_Norm.cu](../../lib/source/vector/Vector_Norm.cu), [Vector_Min.cu](../../lib/source/vector/Vector_Min.cu), [Vector_Max.cu](../../lib/source/vector/Vector_Max.cu)
+Implementation: [Vector_Sum.cu](../../lib/source/vector/Vector_Sum.cu), [Vector_Mean.cu](../../lib/source/vector/Vector_Mean.cu), [Vector_Dot.cu](../../lib/source/vector/Vector_Dot.cu), [Vector_Norm.cu](../../lib/source/vector/Vector_Norm.cu), [Vector_Min.cu](../../lib/source/vector/Vector_Min.cu), [Vector_Max.cu](../../lib/source/vector/Vector_Max.cu), [Vector_AbsMin.cu](../../lib/source/vector/Vector_AbsMin.cu), [Vector_AbsMax.cu](../../lib/source/vector/Vector_AbsMax.cu)
 
 Supported memory: `MemType::GPU` and `MemType::UM` only ([details](../types-and-memory.md)).
 
@@ -34,6 +34,14 @@ void Min(const Vector<mem_type>& src, Array<1, mem_type>& dst,
 template<MemType mem_type>
 void Max(const Vector<mem_type>& src, Array<1, mem_type>& dst,
          cudaStream_t stream = 0);
+
+template<MemType mem_type>
+void AbsMin(const Vector<mem_type>& src, Array<1, mem_type>& dst,
+            cudaStream_t stream = 0);
+
+template<MemType mem_type>
+void AbsMax(const Vector<mem_type>& src, Array<1, mem_type>& dst,
+            cudaStream_t stream = 0);
 ```
 
 All functions are in namespace `qlm` and return `void`.
@@ -42,11 +50,11 @@ All functions are in namespace `qlm` and return `void`.
 
 | Name | Description |
 | --- | --- |
-| `src` | Input vector for `Sum`, `Mean`, `Norm`, `Min`, and `Max`. |
+| `src` | Input vector for `Sum`, `Mean`, `Norm`, `Min`, `Max`, `AbsMin`, and `AbsMax`. |
 | `src0`, `src1` | Input vectors for `Dot`. |
 | `norm` | Norm type from `Norm_t`: `L1_NORM`, `L2_NORM`, or `INF_NORM`. |
 | `result` | One-element `Array<1, mem_type>` for `Sum`; the total is added to `result[0]`. |
-| `dst` | One-element `Array<1, mem_type>` for `Mean`, `Dot`, `Norm`, `Min`, and `Max`. `Mean`, `Dot`, and the implemented `Norm` modes zero it before computing the result; `Min` initializes it to the highest finite float and `Max` to the lowest finite float. |
+| `dst` | One-element `Array<1, mem_type>` for `Mean`, `Dot`, `Norm`, `Min`, `Max`, `AbsMin`, and `AbsMax`. `Mean`, `Dot`, and the implemented `Norm` modes zero it before computing the result; `Min` and `AbsMin` initialize it to the highest finite float, and `Max` and `AbsMax` to the lowest finite float. |
 | `stream` | CUDA stream for the kernel launches; default `0`. |
 
 ## Norm types
@@ -80,6 +88,8 @@ int main()
     qlm::Array<1, qlm::MemType::GPU> l2;
     qlm::Array<1, qlm::MemType::GPU> min;
     qlm::Array<1, qlm::MemType::GPU> max;
+    qlm::Array<1, qlm::MemType::GPU> abs_min;
+    qlm::Array<1, qlm::MemType::GPU> abs_max;
 
     qlm::SetMemory(sum.Data(), 1, 0.0f, qlm::MemType::GPU);
     qlm::Sum(src, sum);
@@ -89,11 +99,13 @@ int main()
     qlm::Norm(src, l2, qlm::Norm_t::L2_NORM);
     qlm::Min(src, min);
     qlm::Max(src, max);
+    qlm::AbsMin(src, abs_min);
+    qlm::AbsMax(src, abs_max);
     cudaDeviceSynchronize();
 
-    std::printf("sum=%g mean=%g dot=%g l1=%g l2=%g min=%g max=%g\n",
+    std::printf("sum=%g mean=%g dot=%g l1=%g l2=%g min=%g max=%g abs_min=%g abs_max=%g\n",
                 sum.Get(0), mean.Get(0), dot.Get(0), l1.Get(0), l2.Get(0),
-                min.Get(0), max.Get(0));
+                min.Get(0), max.Get(0), abs_min.Get(0), abs_max.Get(0));
     return 0;
 }
 ```
@@ -103,7 +115,7 @@ int main()
 - `Sum` **accumulates** into `result[0]`. Zero it before every call (the example uses `SetMemory`).
 - `Dot` uses `min(src0.Length(), src1.Length())` elements and overwrites `dst[0]`.
 - `Mean`, `Dot`, and `Norm` zero `dst` themselves before computing the result.
-- `Min` and `Max` overwrite `dst[0]` with the smallest / largest element of `src`; callers do not need to initialize `dst`.
+- `Min` and `Max` overwrite `dst[0]` with the smallest / largest element of `src`; `AbsMin` and `AbsMax` do the same using absolute values. Callers do not need to initialize `dst`.
 - `L2_NORM` computes `Dot(src, src)` followed by a square root.
 - `INF_NORM` is not implemented yet; it requires reducing the absolute values of `src` with `Max`.
 - `Mean` divides `Sum(src)` by `src.Length()`; the input must not be empty.

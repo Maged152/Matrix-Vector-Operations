@@ -18,6 +18,7 @@ namespace qlm
     __device__ __forceinline__ float OpFMAdd(float a, float b, float c) { return __fmaf_rn(a, b, c); }
     __device__ __forceinline__ float OpMax(float a, float b) { return fmaxf(a, b); }
     __device__ __forceinline__ float OpMin(float a, float b) { return fminf(a, b); }
+    __device__ __forceinline__ float OpAbs(const float input) { return fabsf(input); }
 
     // ---- Activation operation functors ----
     __device__ __forceinline__ float OpStep(const float input) { return input > 0.0f ? 1.0f : 0.0f; }

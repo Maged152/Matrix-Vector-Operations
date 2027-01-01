@@ -19,4 +19,10 @@ namespace qlm
 
     template<MemType mem_type>
     void Max(const Vector<mem_type>& src, Array<1, mem_type>& dst, cudaStream_t stream = 0);
+
+    template<MemType mem_type>
+    void AbsMin(const Vector<mem_type>& src, Array<1, mem_type>& dst, cudaStream_t stream = 0);
+
+    template<MemType mem_type>
+    void AbsMax(const Vector<mem_type>& src, Array<1, mem_type>& dst, cudaStream_t stream = 0);
 }

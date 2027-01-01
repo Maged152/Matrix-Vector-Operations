@@ -2,7 +2,7 @@
 
 - **Vector operations**
   - [Element-wise](functions/elementwise.md): `Add`, `Sub`, `Mul`, `Div` (vector-vector and vector-scalar), `FMAdd` (vector-vector-vector)
-  - [Reductions](functions/reductions.md): `Sum`, `Mean`, `Dot`, `Norm`, `Min`, `Max`
+  - [Reductions](functions/reductions.md): `Sum`, `Mean`, `Dot`, `Norm`, `Min`, `Max`, `AbsMin`, `AbsMax`
   - [Activation](functions/activation.md): `Activation`
   - [1D convolution](functions/vector-conv.md): `Conv`
 - **Matrix operations**

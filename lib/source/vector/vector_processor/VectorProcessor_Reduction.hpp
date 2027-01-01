@@ -27,6 +27,11 @@ namespace qlm
     // ---- Reduction operation traits ----
     struct ReductionAdd
     {
+        __device__ __forceinline__ static float Transform(const float value)
+        {
+            return value;
+        }
+
         __device__ __forceinline__ static float Combine(const float a, const float b)
         {
             return OpAdd(a, b);
@@ -40,6 +45,11 @@ namespace qlm
 
     struct ReductionMax
     {
+        __device__ __forceinline__ static float Transform(const float value)
+        {
+            return value;
+        }
+
         __device__ __forceinline__ static float Combine(const float a, const float b)
         {
             return OpMax(a, b);
@@ -53,6 +63,11 @@ namespace qlm
 
     struct ReductionMin
     {
+        __device__ __forceinline__ static float Transform(const float value)
+        {
+            return value;
+        }
+
         __device__ __forceinline__ static float Combine(const float a, const float b)
         {
             return OpMin(a, b);
@@ -61,6 +76,42 @@ namespace qlm
         __device__ __forceinline__ static void Atomic(float* const addr, const float value)
         {
             (void)AtomicMinFloatFast(addr, value);
+        }
+    };
+
+    struct ReductionAbsMax
+    {
+        __device__ __forceinline__ static float Transform(const float value)
+        {
+            return OpAbs(value);
+        }
+
+        __device__ __forceinline__ static float Combine(const float a, const float b)
+        {
+            return OpMax(a, b);
+        }
+
+        __device__ __forceinline__ static void Atomic(float* const addr, const float value)
+        {
+            (void)__int_as_float(atomicMax(reinterpret_cast<int*>(addr), __float_as_int(value)));
+        }
+    };
+
+    struct ReductionAbsMin
+    {
+        __device__ __forceinline__ static float Transform(const float value)
+        {
+            return OpAbs(value);
+        }
+
+        __device__ __forceinline__ static float Combine(const float a, const float b)
+        {
+            return OpMin(a, b);
+        }
+
+        __device__ __forceinline__ static void Atomic(float* const addr, const float value)
+        {
+            (void)__uint_as_float(atomicMin(reinterpret_cast<unsigned int*>(addr), __float_as_uint(value)));
         }
     };
 
@@ -74,8 +125,8 @@ namespace qlm
         __shared__ float partial_result[qlm::block_size];
 
         // Load elements and combine the first pair of reduction inputs.
-        const float first_element = (gid < length) ? in[gid] : identity;
-        const float second_element = (gid + blockDim.x < length) ? in[gid + blockDim.x] : identity;
+        const float first_element = (gid < length) ? Reducer::Transform(in[gid]) : identity;
+        const float second_element = (gid + blockDim.x < length) ? Reducer::Transform(in[gid + blockDim.x]) : identity;
         partial_result[tid] = Reducer::Combine(first_element, second_element);
         __syncthreads();
 
