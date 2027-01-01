@@ -50,17 +50,12 @@ namespace test
     void Var(const qlm::Vector<mem_type>& src, float& dst);
 
     template<qlm::MemType mem_type>
-    void Min(const qlm::Vector<mem_type>& src, float& dst);
-    
-    template<qlm::MemType mem_type>
-    void Max(const qlm::Vector<mem_type>& src, float& dst);
-
-    template<qlm::MemType mem_type>
-    void MinMax(const qlm::Vector<mem_type>& src, float& dst_min, float& dst_max);
-
-    template<qlm::MemType mem_type>
     void Norm(const qlm::Vector<mem_type>& src, float& dst, const qlm::Norm_t norm);
 
+    template<qlm::MemType mem_type>
+    void WeightedSum(const qlm::Vector<mem_type>& src, const qlm::Vector<mem_type>& weights, const float bias, float& dst);
+
+    // min-max operations
     template<qlm::MemType mem_type>
     void ArgMin(const qlm::Vector<mem_type>& src, VectorCPU& dst);
 
@@ -71,7 +66,13 @@ namespace test
     void ArgMinMax(const qlm::Vector<mem_type>& src, VectorCPU& dst_min, VectorCPU& dst_max);
 
     template<qlm::MemType mem_type>
-    void WeightedSum(const qlm::Vector<mem_type>& src, const qlm::Vector<mem_type>& weights, const float bias, float& dst);
+    void Min(const qlm::Vector<mem_type>& src, float& dst);
+
+    template<qlm::MemType mem_type>
+    void Max(const qlm::Vector<mem_type>& src, float& dst);
+
+    template<qlm::MemType mem_type>
+    void MinMax(const qlm::Vector<mem_type>& src, float& dst_min, float& dst_max);
                
     // Vector-scalar operations
     template<qlm::MemType mem_type>

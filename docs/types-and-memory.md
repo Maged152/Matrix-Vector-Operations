@@ -17,7 +17,7 @@ Containers and memory helpers support all four memory types. GPU operation kerne
 
 - `qlm::ConvMode`: `FULL`, `SAME`, `VALID`. Output sizes are documented on the [vector Conv](functions/vector-conv.md) and [matrix Conv](functions/matrix-conv.md) pages.
 - `qlm::ActivationMode`: `STEP`, `LINEAR`, `SIGMOID`, `RELU`, `TANH`, `LEAKY_RELU`, `SWISH`, `ELU`, `GELU`. Formulas are on the [activation](functions/activation.md) page.
-- `qlm::BroadCast` and `qlm::Norm_t` exist in `types.hpp` but no implemented function uses them.
+- `qlm::BroadCast` exists in `types.hpp` but no implemented function uses it. `qlm::Norm_t` selects the norm computed by `Norm`.
 
 ## Memory helpers
 
@@ -34,7 +34,7 @@ All functions are in namespace `qlm`.
 
 - **Synchronize before reading results.** Operations accept `cudaStream_t stream = 0`, enqueue work, and return before the GPU finishes. Call `cudaStreamSynchronize(stream)` or `cudaDeviceSynchronize()` before reading results on the host or reusing a buffer elsewhere.
 - **`UM` scalars in vector-scalar operations.** These operations call `val.Get(0)` on the host to read the scalar. If the scalar was produced by an earlier asynchronous GPU call (for example a `Mean` result), synchronize first; otherwise the host copy can use a stale value.
-- **`Sum` accumulates.** `Sum` adds into `result[0]` and does not zero it; set it to zero before every call. `Mean` zeroes its destination itself.
+- **`Sum` accumulates.** `Sum` adds into `result[0]` and does not zero it; set it to zero before every call. `Mean`, `Dot`, `Norm`, and `Max` initialize their destination themselves.
 - **`Conv` is not concurrency-safe.** Vector `Conv` and matrix `Conv` share one kernel buffer limited to 4096 floats (16 KiB). Do not run `Conv` calls concurrently on different streams.
 - **`RandomInit` is slow.** It writes one element at a time through `Set`; use it only for tiny examples.
 - **In-place use is not tested.** Do not rely on `dst` aliasing an input buffer; use separate buffers.
