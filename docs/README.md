@@ -1,12 +1,12 @@
 # MVOp Documentation
 
 - **Vector operations**
-  - [Element-wise](functions/elementwise.md): `Add`, `Sub`, `Mul`, `Div` (vector-vector and vector-scalar), `FMAdd` (vector-vector-vector)
+  - [Element-wise](functions/elementwise.md): `Add`, `Sub`, `Mul`, `Div` (vector-vector and vector-scalar), `Min`, `Max`, `AbsMin`, `AbsMax` (vector-vector), `FMAdd` (vector-vector-vector)
   - [Reductions](functions/reductions.md): `Sum`, `Mean`, `Dot`, `Norm`, `Min`, `Max`, `AbsMin`, `AbsMax`
   - [Activation](functions/activation.md): `Activation`
   - [1D convolution](functions/vector-conv.md): `Conv`
 - **Matrix operations**
-  - [Element-wise](functions/matrix-elementwise.md): `Add`, `Sub`, `Mul`, `Div` (matrix-matrix and matrix-scalar)
+  - [Element-wise](functions/matrix-elementwise.md): `Add`, `Sub`, `Mul`, `Div` (matrix-matrix and matrix-scalar), `Min`, `Max`, `AbsMin`, `AbsMax` (matrix-matrix)
   - [Activation](functions/activation.md): `Activation`
   - [Multiplication](functions/matrix-dot.md): `Dot`
   - [2D convolution](functions/matrix-conv.md): `Conv`

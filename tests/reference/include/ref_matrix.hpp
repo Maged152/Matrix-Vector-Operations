@@ -22,6 +22,18 @@ namespace test
     void Div(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
 
     template<qlm::MemType mem_type>
+    void Min(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void Max(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void AbsMin(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
+    void AbsMax(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
+
+    template<qlm::MemType mem_type>
     void Dot(const qlm::Matrix<mem_type>& src0, const qlm::Matrix<mem_type>& src1, qlm::Matrix<mem_type>& dst);
 
     template<qlm::MemType mem_type>

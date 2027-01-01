@@ -1,8 +1,8 @@
 # Element-wise Matrix Operations
 
-`Add`, `Sub`, `Mul`, and `Div` compute element-wise results for two matrices, `dst[r, c] = src0[r, c] op src1[r, c]`, or one matrix and a scalar, `dst[r, c] = in[r, c] op val[0]`.
+`Add`, `Sub`, `Mul`, and `Div` compute element-wise results for two matrices, `dst[r, c] = src0[r, c] op src1[r, c]`, or one matrix and a scalar, `dst[r, c] = in[r, c] op val[0]`. `Min` and `Max` compute element-wise minimum and maximum for two matrices, `min(src0[r, c], src1[r, c])` / `max(src0[r, c], src1[r, c])`; `AbsMin` and `AbsMax` compute `min(|src0[r, c]|, |src1[r, c]|)` / `max(|src0[r, c]|, |src1[r, c]|)`.
 
-Implementation: [Matrix_Add.cu](../../lib/source/matrix/Matrix_Add.cu), [Matrix_Sub.cu](../../lib/source/matrix/Matrix_Sub.cu), [Matrix_Mul.cu](../../lib/source/matrix/Matrix_Mul.cu), [Matrix_Div.cu](../../lib/source/matrix/Matrix_Div.cu)
+Implementation: [Matrix_Add.cu](../../lib/source/matrix/Matrix_Add.cu), [Matrix_Sub.cu](../../lib/source/matrix/Matrix_Sub.cu), [Matrix_Mul.cu](../../lib/source/matrix/Matrix_Mul.cu), [Matrix_Div.cu](../../lib/source/matrix/Matrix_Div.cu), [Matrix_Min.cu](../../lib/source/matrix/Matrix_Min.cu), [Matrix_Max.cu](../../lib/source/matrix/Matrix_Max.cu), [Matrix_AbsMin.cu](../../lib/source/matrix/Matrix_AbsMin.cu), [Matrix_AbsMax.cu](../../lib/source/matrix/Matrix_AbsMax.cu)
 
 Supported memory: `MemType::GPU` and `MemType::UM` only ([details](../types-and-memory.md)).
 
@@ -18,9 +18,13 @@ void Add(const Matrix<mem_type>& src0, const Matrix<mem_type>& src1,
 template<MemType mem_type>
 void Add(const Matrix<mem_type>& in, const Array<1, mem_type>& val,
          Matrix<mem_type>& dst, cudaStream_t stream = 0);
+
+template<MemType mem_type>
+void Min(const Matrix<mem_type>& src0, const Matrix<mem_type>& src1,
+         Matrix<mem_type>& dst, cudaStream_t stream = 0);
 ```
 
-`Sub`, `Mul`, and `Div` have the same two overloads. All are in namespace `qlm`.
+`Sub`, `Mul`, and `Div` have the same two overloads as `Add`; `Min`, `Max`, `AbsMin`, and `AbsMax` have the matrix-matrix overload shown for `Min`. All are in namespace `qlm`.
 
 ## Parameters
 
@@ -67,5 +71,6 @@ int main()
 - Scalar operations throw `std::invalid_argument` if `dst` does not have the same shape as `in`.
 - Matrices may use padded strides (`Matrix::Stride()`); each input and output stride is honored independently.
 - `Div` does not check for a zero divisor.
+- `Min` and `Max` return exact element-wise minima / maxima; `AbsMin` and `AbsMax` compare absolute values and always produce non-negative results.
 - The scalar overload reads `val[0]` on the host; see the `UM` scalar warning in [Types and Memory](../types-and-memory.md#streams-and-warnings).
 - Calls are asynchronous on `stream`; synchronize before reading results. In-place aliasing is not tested; use separate buffers.
