@@ -14,4 +14,5 @@ namespace bench
 
     inline constexpr NormCase norm_l1{"L1_NORM", "", 10000000, qlm::Norm_t::L1_NORM};
     inline constexpr NormCase norm_l2{"L2_NORM", "", 10000000, qlm::Norm_t::L2_NORM};
+    inline constexpr NormCase norm_inf{"INF_NORM", "", 10000000, qlm::Norm_t::INF_NORM};
 }

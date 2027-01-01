@@ -16,9 +16,9 @@ struct VectorNorm : ::testing::TestWithParam<std::tuple<
 // Define a parameterized test case
 TEST_P(VectorNorm, Test_VectorNorm)
 {
-    constexpr float threshold = 40.0f;
     // extract the parameters
     auto& [length, min_val, max_val, norm] = GetParam();
+    const float threshold = (norm == qlm::Norm_t::INF_NORM) ? 0.0f : 40.0f;
 
     // print the parameters
     test::PrintParameter(length, "length");
@@ -74,7 +74,7 @@ INSTANTIATE_TEST_CASE_P(
         ::testing::Values(1.0f, 100.0f),
         ::testing::Values(
             qlm::Norm_t::L1_NORM,
-            qlm::Norm_t::L2_NORM
-            // qlm::Norm_t::INF_NORM
+            qlm::Norm_t::L2_NORM,
+            qlm::Norm_t::INF_NORM
         )
     ));

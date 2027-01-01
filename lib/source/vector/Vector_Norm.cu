@@ -52,8 +52,7 @@ namespace qlm
         }
         else if (norm == Norm_t::INF_NORM)
         {
-            // INF_NORM should be computed with Max, but Max is not implemented yet.
-            // Max(src, dst, stream);
+            AbsMax(src, dst, stream);
         }
     }
 

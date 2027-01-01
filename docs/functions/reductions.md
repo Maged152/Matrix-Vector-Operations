@@ -54,7 +54,7 @@ All functions are in namespace `qlm` and return `void`.
 | `src0`, `src1` | Input vectors for `Dot`. |
 | `norm` | Norm type from `Norm_t`: `L1_NORM`, `L2_NORM`, or `INF_NORM`. |
 | `result` | One-element `Array<1, mem_type>` for `Sum`; the total is added to `result[0]`. |
-| `dst` | One-element `Array<1, mem_type>` for `Mean`, `Dot`, `Norm`, `Min`, `Max`, `AbsMin`, and `AbsMax`. `Mean`, `Dot`, and the implemented `Norm` modes zero it before computing the result; `Min` and `AbsMin` initialize it to the highest finite float, and `Max` and `AbsMax` to the lowest finite float. |
+| `dst` | One-element `Array<1, mem_type>` for `Mean`, `Dot`, `Norm`, `Min`, `Max`, `AbsMin`, and `AbsMax`. `Mean`, `Dot`, `L1_NORM`, and `L2_NORM` zero it before computing the result; `Min` and `AbsMin` initialize it to the highest finite float, and `Max`, `AbsMax`, and `INF_NORM` to the lowest finite float. |
 | `stream` | CUDA stream for the kernel launches; default `0`. |
 
 ## Norm types
@@ -63,7 +63,7 @@ All functions are in namespace `qlm` and return `void`.
 | --- | --- |
 | `L1_NORM` | `sum(|x[i]|)` |
 | `L2_NORM` | `sqrt(sum(x[i]^2))` |
-| `INF_NORM` | `max(|x[i]|)` — not implemented yet |
+| `INF_NORM` | `max(|x[i]|)` |
 
 ## Example
 
@@ -86,6 +86,7 @@ int main()
     qlm::Array<1, qlm::MemType::GPU> dot;
     qlm::Array<1, qlm::MemType::GPU> l1;
     qlm::Array<1, qlm::MemType::GPU> l2;
+    qlm::Array<1, qlm::MemType::GPU> linf;
     qlm::Array<1, qlm::MemType::GPU> min;
     qlm::Array<1, qlm::MemType::GPU> max;
     qlm::Array<1, qlm::MemType::GPU> abs_min;
@@ -97,14 +98,15 @@ int main()
     qlm::Dot(src, other, dot);
     qlm::Norm(src, l1, qlm::Norm_t::L1_NORM);
     qlm::Norm(src, l2, qlm::Norm_t::L2_NORM);
+    qlm::Norm(src, linf, qlm::Norm_t::INF_NORM);
     qlm::Min(src, min);
     qlm::Max(src, max);
     qlm::AbsMin(src, abs_min);
     qlm::AbsMax(src, abs_max);
     cudaDeviceSynchronize();
 
-    std::printf("sum=%g mean=%g dot=%g l1=%g l2=%g min=%g max=%g abs_min=%g abs_max=%g\n",
-                sum.Get(0), mean.Get(0), dot.Get(0), l1.Get(0), l2.Get(0),
+    std::printf("sum=%g mean=%g dot=%g l1=%g l2=%g linf=%g min=%g max=%g abs_min=%g abs_max=%g\n",
+                sum.Get(0), mean.Get(0), dot.Get(0), l1.Get(0), l2.Get(0), linf.Get(0),
                 min.Get(0), max.Get(0), abs_min.Get(0), abs_max.Get(0));
     return 0;
 }
@@ -114,10 +116,10 @@ int main()
 
 - `Sum` **accumulates** into `result[0]`. Zero it before every call (the example uses `SetMemory`).
 - `Dot` uses `min(src0.Length(), src1.Length())` elements and overwrites `dst[0]`.
-- `Mean`, `Dot`, and `Norm` zero `dst` themselves before computing the result.
+- `Mean`, `Dot`, `L1_NORM`, and `L2_NORM` zero `dst` themselves before computing the result.
 - `Min` and `Max` overwrite `dst[0]` with the smallest / largest element of `src`; `AbsMin` and `AbsMax` do the same using absolute values. Callers do not need to initialize `dst`.
 - `L2_NORM` computes `Dot(src, src)` followed by a square root.
-- `INF_NORM` is not implemented yet; it requires reducing the absolute values of `src` with `Max`.
+- `INF_NORM` uses `AbsMax` internally and returns `max(|src[i]|)`.
 - `Mean` divides `Sum(src)` by `src.Length()`; the input must not be empty.
 - Results can differ slightly from a CPU loop because floating-point addition order differs.
 - Calls are asynchronous on `stream`; synchronize before reading results. See [Types and Memory](../types-and-memory.md#streams-and-warnings) for stream and `SetMemory` warnings.
