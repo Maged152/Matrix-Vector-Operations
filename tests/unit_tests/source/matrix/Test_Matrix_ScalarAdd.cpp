@@ -111,6 +111,7 @@ INSTANTIATE_TEST_CASE_P(
         ::testing::Values(5, 64, 256),
         ::testing::Values(0.0f, -100.0f),
         ::testing::Values(1.0f, 100.0f),
-        ::testing::Values(0, 3),
-        ::testing::Values(0, 3)
+        // Non-trivial strides are covered by Test_MatrixScalarAddStride.
+        ::testing::Values(0),
+        ::testing::Values(0)
     ));

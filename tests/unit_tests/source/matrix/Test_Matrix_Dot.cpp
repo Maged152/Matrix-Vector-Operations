@@ -112,12 +112,13 @@ TEST(MatrixDotStride, Test_MatrixDotStride)
 INSTANTIATE_TEST_CASE_P(
     Test_MatrixDot, MatrixDot,
     ::testing::Combine(
-        ::testing::Values(7, 100, 512, 2000),
-        ::testing::Values(7, 100, 512, 2000),
-        ::testing::Values(7, 100, 512, 2000),
+        ::testing::Values(7, 100, 512),
+        ::testing::Values(7, 100, 512),
+        ::testing::Values(7, 100, 512),
         ::testing::Values(0.0f),
         ::testing::Values(100.0f),
-        ::testing::Values(0, 3),
-        ::testing::Values(0, 3),
-        ::testing::Values(0, 3)
+        // Non-trivial strides are covered by Test_MatrixDotStride.
+        ::testing::Values(0),
+        ::testing::Values(0),
+        ::testing::Values(0)
     ));

@@ -43,7 +43,7 @@ int main()
 ```bash
 cmake --preset cuda_release
 cmake --build build/cuda_release --config Release
-ctest --test-dir build/cuda_release -C Release --output-on-failure
+python tests/run_unit_tests.py --build-dir build/cuda_release --config Release
 ```
 
 See [docs/build-and-run.md](docs/build-and-run.md) for options, benchmarks, installation, and CMake usage.

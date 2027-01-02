@@ -72,7 +72,36 @@ INSTANTIATE_TEST_CASE_P(
         ::testing::Values(5, 64, 256),
         ::testing::Values(0.0f, -100.0f),
         ::testing::Values(1.0f, 100.0f),
-        ::testing::Values(0, 3),
-        ::testing::Values(0, 3),
-        ::testing::Values(0, 3)
+        // Non-trivial strides are covered by Test_MatrixAddStride.
+        ::testing::Values(0),
+        ::testing::Values(0),
+        ::testing::Values(0)
     ));
+
+TEST(MatrixAddStride, Test_MatrixAddStride)
+{
+    constexpr float threshold = 0.0f;
+    constexpr int rows = 9;
+    constexpr int cols = 11;
+    constexpr int src1_stride = cols + 2;
+    constexpr int src2_stride = cols + 3;
+    constexpr int dst_stride = cols + 5;
+
+    qlm::Matrix<qlm::MemType::UM> src1{ rows, cols, src1_stride };
+    qlm::Matrix<qlm::MemType::UM> src2{ rows, cols, src2_stride };
+    qlm::Matrix<qlm::MemType::UM> dst_cpu{ rows, cols, dst_stride };
+    qlm::Matrix<qlm::MemType::UM> dst_gpu{ rows, cols, dst_stride };
+    src1.RandomInit(-10.0f, 10.0f);
+    src2.RandomInit(-10.0f, 10.0f);
+
+    cudaStream_t stream;
+    cudaStreamCreate(&stream);
+
+    test::Add(src1, src2, dst_cpu);
+    qlm::Add(src1, src2, dst_gpu, stream);
+    cudaStreamSynchronize(stream);
+
+    EXPECT_TRUE(test::TestCompare(dst_cpu, dst_gpu, threshold));
+
+    cudaStreamDestroy(stream);
+}

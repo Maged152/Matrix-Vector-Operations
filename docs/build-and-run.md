@@ -27,7 +27,16 @@ Benchmarks link the `reference` target from `tests/reference`; keep `MVOp_BUILD_
 
 ## Tests
 
-Tests are registered with `gtest_discover_tests()`. Use `ctest -N` to list test names if you want to filter them.
+For a fast full run, use the Python runner. It launches each `Test_*` executable once instead of starting a process per GoogleTest case, and runs executables in parallel (default: `min(4, CPU count)` workers):
+
+```bash
+python tests/run_unit_tests.py --build-dir build/cuda_release --config Release
+python tests/run_unit_tests.py --build-dir build/cuda_release --config Release --jobs 2
+```
+
+Override the defaults with `--jobs N` or the `MVOP_TEST_JOBS` environment variable. `--max-shards N` enables optional GoogleTest sharding per executable (default: 1, no sharding).
+
+Tests are registered with `gtest_discover_tests()`, so CTest remains available for listing and filtered single-case runs:
 
 ```bash
 ctest --test-dir build/cuda_release -C Release --output-on-failure

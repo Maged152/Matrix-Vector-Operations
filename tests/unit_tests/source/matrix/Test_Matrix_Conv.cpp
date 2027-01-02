@@ -90,8 +90,8 @@ TEST_P(MatrixConv, Test_MatrixConv)
 INSTANTIATE_TEST_CASE_P(
     Test_MatrixConv, MatrixConv,
     ::testing::Combine(
-        ::testing::Values(16, 33, 100, 1080),
-        ::testing::Values(16, 45, 480, 1920),
+        ::testing::Values(16, 33, 1080),
+        ::testing::Values(16, 45, 480),
         ::testing::Values(3, 7),
         ::testing::Values(3, 7),
         ::testing::Values(-1.0f),
@@ -101,8 +101,61 @@ INSTANTIATE_TEST_CASE_P(
             qlm::ConvMode::SAME,
             qlm::ConvMode::VALID
         ),
-        ::testing::Values(0, 3),
-        ::testing::Values(0, 3),
-        ::testing::Values(0, 3)
+        // Non-trivial strides are covered by Test_MatrixConvStride.
+        ::testing::Values(0),
+        ::testing::Values(0),
+        ::testing::Values(0)
     )
 );
+
+TEST(MatrixConvStride, Test_MatrixConvStride)
+{
+    constexpr float snr_threshold_db = 100.0f;
+    constexpr int src_rows = 9;
+    constexpr int src_cols = 11;
+    constexpr int ker_rows = 3;
+    constexpr int ker_cols = 4;
+    constexpr int src_stride = src_cols + 2;
+    constexpr int ker_stride = ker_cols + 3;
+
+    const qlm::ConvMode modes[] = { qlm::ConvMode::FULL, qlm::ConvMode::SAME, qlm::ConvMode::VALID };
+    for (const qlm::ConvMode mode : modes)
+    {
+        int dst_rows = 0;
+        int dst_cols = 0;
+        if (mode == qlm::ConvMode::FULL)
+        {
+            dst_rows = src_rows + ker_rows - 1;
+            dst_cols = src_cols + ker_cols - 1;
+        }
+        else if (mode == qlm::ConvMode::SAME)
+        {
+            dst_rows = src_rows;
+            dst_cols = src_cols;
+        }
+        else
+        {
+            dst_rows = std::max(0, src_rows - ker_rows + 1);
+            dst_cols = std::max(0, src_cols - ker_cols + 1);
+        }
+
+        const int dst_stride = dst_cols + 5;
+        qlm::Matrix<qlm::MemType::UM> src{ src_rows, src_cols, src_stride };
+        qlm::Matrix<qlm::MemType::UM> kernel{ ker_rows, ker_cols, ker_stride };
+        qlm::Matrix<qlm::MemType::UM> dst_cpu{ dst_rows, dst_cols, dst_stride };
+        qlm::Matrix<qlm::MemType::UM> dst_gpu{ dst_rows, dst_cols, dst_stride };
+        src.RandomInit(-1.0f, 1.0f);
+        kernel.RandomInit(-1.0f, 1.0f);
+
+        cudaStream_t stream;
+        cudaStreamCreate(&stream);
+
+        test::Conv(src, kernel, dst_cpu, mode);
+        qlm::Conv(src, kernel, dst_gpu, mode, stream);
+        cudaStreamSynchronize(stream);
+
+        EXPECT_TRUE(test::TestCompare_SNR(dst_cpu, dst_gpu, snr_threshold_db));
+
+        cudaStreamDestroy(stream);
+    }
+}

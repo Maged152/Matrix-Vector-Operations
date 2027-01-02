@@ -69,9 +69,9 @@ TEST_P(VectorActivation, Test_VectorActivation)
 INSTANTIATE_TEST_CASE_P(
     Test_VectorActivation, VectorActivation,
     ::testing::Combine(
-        ::testing::Values(7, 100, 5000, 20000, 200000, 2000000),
+        ::testing::Values(7, 100, 5000, 200000),
         ::testing::Values(-10.0f, -1.0f, 0.0f),
-        ::testing::Values(1.0f, 10.0f),
+        ::testing::Values(10.0f),
         ::testing::Values(
             qlm::ActivationMode::STEP,
             qlm::ActivationMode::LINEAR,

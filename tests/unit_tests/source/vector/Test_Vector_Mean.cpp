@@ -57,7 +57,11 @@ TEST_P(VectorMean, Test_VectorMean)
     test::PrintTime(timer_cpu, timer_gpu);
 
     // compare the results
-    bool res = test::TestCompare_SNR(dst_cpu, dst_gpu, threshold);
+    // Mean can be close to zero when positive and negative values cancel, so
+    // also accept a small absolute error relative to the input range.
+    const float abs_tol = 1e-4f * std::max(1.0f, max_val - min_val);
+    bool res = test::TestCompare_SNR(dst_cpu, dst_gpu, threshold) ||
+               std::abs(dst_cpu - dst_gpu.Get(0)) <= abs_tol;
 
     EXPECT_EQ(res, true);
 
